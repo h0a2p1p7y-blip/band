@@ -219,7 +219,7 @@
             <i class="ph-bold ph-music-notes-plus text-2xl"></i>
           </div>
           <div class="min-w-0">
-            <h1 class="text-xl sm:text-2xl font-black text-white tracking-tight truncate">樂團詩歌庫</h1>
+            <h1 class="text-xl sm:text-2xl font-black text-white tracking-tight truncate cursor-pointer select-none">樂團詩歌庫</h1>
             <p class="text-xs sm:text-sm text-slate-400 truncate">點選一首詩歌，即可進入同步排練畫面</p>
           </div>
         </div>
@@ -276,7 +276,7 @@
   <!-- 視圖二：單曲同步排練舞台（電腦版 50%/50% 單頁無外層捲軸）    -->
   <!-- ========================================================= -->
   <div id="stageView" class="hidden flex-col min-h-screen lg:h-screen lg:overflow-hidden">
-    <!-- 極簡 Header：左返回詩歌庫 + 右單一管理員切換（無隱藏歌詞按鈕） -->
+    <!-- 極簡 Header：左返回詩歌庫 + 右單一管理員切換 -->
     <header class="shrink-0 bg-stage-bg/95 backdrop-blur-md border-b border-stage-border z-30">
       <div class="w-full px-3 sm:px-5 py-2.5 flex flex-col gap-2">
         <!-- 第一列 -->
@@ -294,7 +294,7 @@
               <i class="ph-bold ph-music-notes text-xl"></i>
             </div>
             <div class="min-w-0">
-              <h1 id="songTitleDisplay" class="text-base sm:text-xl font-black text-white tracking-tight truncate"></h1>
+              <h1 id="songTitleDisplay" class="text-base sm:text-xl font-black text-white tracking-tight truncate cursor-pointer select-none"></h1>
               <p id="songSubtitleDisplay" class="text-[11px] sm:text-xs text-slate-400 truncate"></p>
             </div>
           </div>
@@ -314,7 +314,7 @@
           <div id="instrumentFilterBar" class="flex items-center gap-2 shrink-0"></div>
         </div>
 
-        <!-- 第三列：管理員工具列（無貼上 YouTube 連結欄位） -->
+        <!-- 第三列：管理員工具列 -->
         <div class="admin-only pt-2 border-t border-amber-500/30 flex flex-wrap items-center gap-2">
           <button
             id="openLyricsEditorBtn"
@@ -364,7 +364,7 @@
 
     <!-- 單頁舞台：手機／平板為隱形上下自動吸附雙屏，電腦版為 50% / 50% 單頁無外層捲軸 -->
     <main id="stageMain" class="flex-1 flex flex-col gap-3 p-3 sm:px-5 sm:py-3 overflow-y-auto lg:overflow-hidden min-h-0">
-      <!-- 上半部（電腦版 50% 高度）：手機／平板自動展開為「YouTube 播放器」→「3 句動態歌詞（sticky 吸附於第二屏頂部）」 -->
+      <!-- 上半部（電腦版 50% 高度）：手機／平板自動展開為「YouTube 播放器」→「動態歌詞（sticky 吸附於第二屏頂部）」 -->
       <section class="flex flex-col gap-3 lg:grid lg:grid-cols-12 lg:h-[50%] min-h-0 shrink-0 lg:shrink">
         <!-- YouTube 播放器：手機／平板第一吸附屏頂部（16:9 固定比例不被壓扁），電腦版右上角 -->
         <div id="videoPanel" class="mobile-snap-anchor order-1 lg:order-2 lg:col-span-5 rounded-2xl overflow-hidden bg-black border-2 border-stage-border flex flex-col w-full shrink-0 lg:shrink lg:min-h-0">
@@ -390,8 +390,8 @@
           </div>
         </div>
 
-        <!-- 3 句動態歌詞與等寬空格對位和弦：手機／平板透過 sticky 同時服務第一屏與第二屏，電腦版左上角 -->
-        <div class="mobile-snap-anchor order-2 lg:order-1 lg:col-span-7 sticky top-0 z-20 lg:static rounded-2xl bg-stage-card border-2 border-amber-500/40 flex flex-col overflow-hidden min-h-[230px] lg:min-h-0 shadow-xl lg:shadow-none">
+        <!-- 動態歌詞與等寬空格對位和弦：手機／平板固定高度方格可內部捲動，電腦版左上角 -->
+        <div class="mobile-snap-anchor order-2 lg:order-1 lg:col-span-7 sticky top-0 z-20 lg:static rounded-2xl bg-stage-card border-2 border-amber-500/40 flex flex-col overflow-hidden h-[280px] sm:h-[320px] lg:h-auto lg:min-h-0 shadow-xl lg:shadow-none">
           <div class="px-4 py-2 bg-stage-surface border-b border-stage-border flex items-center justify-between gap-2 shrink-0">
             <div class="flex items-center gap-2 text-amber-400 font-bold text-xs sm:text-sm">
               <i class="ph-bold ph-microphone-stage text-base"></i>
@@ -403,7 +403,7 @@
             </div>
           </div>
 
-          <div id="syncLyricsStage" class="relative flex-1 flex flex-col items-center gap-2 px-4 py-12 overflow-y-auto stage-scroll scroll-smooth select-none min-h-0">
+          <div id="syncLyricsStage" class="relative flex-1 flex flex-col items-center gap-2 px-4 py-4 lg:py-12 overflow-y-auto stage-scroll scroll-smooth select-none min-h-0">
             <!-- JS 動態渲染：完整可上下滑動歌詞列表 -->
           </div>
         </div>
@@ -707,136 +707,183 @@
 
     const DEFAULT_SONGS = [
       {
-        id: 'song-look-to-the-son',
-        videoId: 'vMQj8rrqEtc',
-        title: '仰望神兒子 / Look To The Son',
-        subtitle: 'Hillsong Worship ft. 約書亞樂團、曾晨恩',
-        category: '敬拜',
-        syncLyrics: [
-          { time: 4,   chords: 'D         A         E', lyric: '（前奏器樂鋪底，溫暖長音）' },
-          { time: 36,  chords: 'D         A         E', lyric: '救恩，撕裂黑夜的沉寂，' },
-          { time: 44,  chords: 'D         A         E', lyric: '看見神的國，在光速中迸發出色彩' },
-          { time: 52,  chords: 'D         A         E', lyric: '自由，改變屬靈的空氣，' },
-          { time: 59,  chords: 'D         A         E', lyric: '當明光照耀，幽暗逝去，就不再環繞' },
-          { time: 67,  chords: 'D         A         E', lyric: '從那高天之上，愛為我們降下' },
-          { time: 74,  chords: 'D         A         E', lyric: '永活永在君王，耶穌，我神' },
-          { time: 82,  chords: 'D           A           E   E5', lyric: '我仰望神兒子，注目在救主身上' },
-          { time: 94,  chords: 'D           A           E', lyric: '看見愛的形像，我永遠要讚美祂' },
-          { time: 102, chords: 'D       A       E', lyric: 'Oh，仰望神兒子' },
-          { time: 106, chords: 'D         A         E', lyric: '受造物，神的國就要臨到，' },
-          { time: 114, chords: 'D         A         E', lyric: '看天國盼望像，初昇的太陽閃亮' },
-          { time: 122, chords: 'D         A         E', lyric: '現在永遠，從死亡中得釋放，' },
-          { time: 130, chords: 'D         A         E', lyric: '愛一無所懼，勝過黑暗祂彰顯真光' },
-          { time: 138, chords: 'D           A           E   E5', lyric: '我仰望神兒子，注目在救主身上' },
-          { time: 150, chords: 'D           A           E', lyric: '看見愛的形像，我永遠要讚美祂' },
-          { time: 216, chords: 'D       A       E', lyric: 'Oh，仰望神兒子（淡出收尾）' }
+        "id": "song-look-to-the-son",
+        "videoId": "vMQj8rrqEtc",
+        "title": "仰望神兒子 / Look To The Son",
+        "subtitle": "Hillsong Worship ft. 約書亞樂團、曾晨恩",
+        "category": "敬拜",
+        "syncLyrics": [
+          { "time": 4,   "chords": "D         A         E",            "lyric": "我仰望神兒子 注目在救主身上" },
+          { "time": 11,  "chords": "",                                 "lyric": "看見愛的形象 我永遠要讚美祂" },
+          { "time": 19,  "chords": "",                                 "lyric": "Oh 仰望神兒子" },
+          { "time": 22,  "chords": "",                                 "lyric": "間奏" },
+          { "time": 37,  "chords": "D         A         E",            "lyric": "救恩 撕裂黑夜的沉寂" },
+          { "time": 44,  "chords": "D         A         E",            "lyric": "看見神的國 在光速中迸發出色彩" },
+          { "time": 52,  "chords": "D         A         E",            "lyric": "自由 改變屬靈的空氣" },
+          { "time": 59,  "chords": "D         A         E",            "lyric": "當明光照耀 幽暗逝去 就不再環繞" },
+          { "time": 67,  "chords": "D         A         E",            "lyric": "從那高天之上 愛為我們降下" },
+          { "time": 75,  "chords": "D         A         E",            "lyric": "永活永在君王 耶穌 我神" },
+          { "time": 82,  "chords": "D           A           E   E5",   "lyric": "我仰望神兒子 注目在救主身上" },
+          { "time": 90,  "chords": "D           A           E",        "lyric": "看見愛的形像，我永遠要讚美祂" },
+          { "time": 98,  "chords": "D       A       E",                "lyric": "Oh，仰望神兒子" },
+          { "time": 100, "chords": "",                                 "lyric": "間奏" },
+          { "time": 107, "chords": "D         A         E",            "lyric": "受造物 神的國就要臨到" },
+          { "time": 115, "chords": "D         A         E",            "lyric": "看天國盼望像 初昇的太陽閃亮" },
+          { "time": 122, "chords": "D         A         E",            "lyric": "現在永遠 從死亡中得釋放" },
+          { "time": 130, "chords": "D         A         E",            "lyric": "愛一無所懼 勝過黑暗祂彰顯真光" },
+          { "time": 138, "chords": "D           A           E   E5",   "lyric": "從那高天之上 愛為我們降下" },
+          { "time": 146, "chords": "",                                 "lyric": "永活永在君王 耶穌我神 " },
+          { "time": 153, "chords": "D           A           E",        "lyric": "我仰望神兒子 注目在救主身上" },
+          { "time": 161, "chords": "",                                 "lyric": "看見愛的形像 我永遠要讚美祂" },
+          { "time": 169, "chords": "",                                 "lyric": "Oh 仰望神兒子" },
+          { "time": 171, "chords": "",                                 "lyric": "間奏" },
+          { "time": 185, "chords": "",                                 "lyric": "從那高天之上 愛為我們降下" },
+          { "time": 193, "chords": "",                                 "lyric": "永活永在君王 耶穌我神" },
+          { "time": 201, "chords": "",                                 "lyric": "從那高天之上 愛為我們降下" },
+          { "time": 209, "chords": "",                                 "lyric": "永活永在君王 耶穌我神" },
+          { "time": 216, "chords": "D       A       E",                "lyric": "Oh 仰望神兒子" },
+          { "time": 224, "chords": "",                                 "lyric": "Oh 仰望神兒子" },
+          { "time": 232, "chords": "",                                 "lyric": "我仰望神兒子 注目在救主身上" },
+          { "time": 240, "chords": "",                                 "lyric": "看見愛的形像 我永遠要讚美祂" },
+          { "time": 247, "chords": "",                                 "lyric": "Oh 仰望神兒子" },
+          { "time": 250, "chords": "",                                 "lyric": "尾奏" }
         ],
-        cues: [
+        "cues": [
           {
-            id: 'cue-1', time: 4, name: '開場 / 副歌主題先行', lead: 'Keyboard Pad ＋ 鋼琴',
-            summary: '安靜開場，用溫暖的長音鋪底，讓大家準備進入情緒。',
-            notes: {
-              piano: '高音區輕彈乾淨的長音或八度。',
-              keyboard: '按住溫暖的 Warm Pad 鋪滿底色。',
-              eguitar: '這段先休息，或輕輕推入長音。',
-              aguitar: '這段先休息，不用彈。',
-              bass: '這段先休息，等下一段再進。',
-              drums: '這段先休息，注意聽拍子準備。',
+            "id": "cue-1",
+            "time": 4,
+            "name": "開場 / 副歌主題先行",
+            "lead": "Keyboard Pad ＋ 鋼琴",
+            "summary": "安靜開場，用溫暖的長音鋪底，讓大家準備進入情緒。",
+            "notes": {
+              "piano": "高音區輕彈乾淨的長音或八度。",
+              "keyboard": "按住溫暖的 Warm Pad 鋪滿底色。",
+              "eguitar": "這段先休息，或輕輕推入長音。",
+              "aguitar": "這段先休息，不用彈。",
+              "bass": "這段先休息，等下一段再進。",
+              "drums": "這段先休息，注意聽拍子準備。"
             },
-            widgets: []
+            "widgets": []
           },
           {
-            id: 'cue-2', time: 22, name: '過門 / 推進', lead: '爵士鼓 ＋ 電吉他',
-            summary: '感覺慢慢要往前走了，鼓和電吉他準備接棒。',
-            notes: {
-              piano: '穩穩彈和弦長音。',
-              keyboard: '把 Pad 音色稍微調亮一點點。',
-              eguitar: '開殘響用音量漸強推長音出來。',
-              aguitar: '先休息，準備進主歌。',
-              bass: '輕輕彈根音長音穩住低音。',
-              drums: '用鼓邊或筒鼓慢慢帶進節奏。',
+            "id": "cue-2",
+            "time": 22,
+            "name": "過門 / 推進",
+            "lead": "爵士鼓 ＋ 電吉他",
+            "summary": "感覺慢慢要往前走了，鼓和電吉他準備接棒。",
+            "notes": {
+              "piano": "穩穩彈和弦長音。",
+              "keyboard": "把 Pad 音色稍微調亮一點點。",
+              "eguitar": "開殘響用音量漸強推長音出來。",
+              "aguitar": "先休息，準備進主歌。",
+              "bass": "輕輕彈根音長音穩住低音。",
+              "drums": "用鼓邊或筒鼓慢慢帶進節奏。"
             },
-            widgets: []
+            "widgets": []
           },
           {
-            id: 'cue-3', time: 36, name: '主歌 1', lead: '主唱 ＋ 木吉他 / 鋼琴',
-            summary: '安靜說故事的感覺，把空間讓給唱歌的人。',
-            notes: {
-              piano: '簡單穩穩彈和弦，不要彈太密。',
-              keyboard: 'Pad 收暗一點，讓位給 Bass。',
-              eguitar: '休息或只留很輕的背景長音。',
-              aguitar: '穩穩刷扣或撥弦帶出拍子顆粒。',
-              bass: '只彈簡潔的根音長音。',
-              drums: '輕輕打穩拍子，保持收斂安靜。',
+            "id": "cue-3",
+            "time": 36,
+            "name": "主歌 1",
+            "lead": "主唱 ＋ 木吉他 / 鋼琴",
+            "summary": "安靜說故事的感覺，把空間讓給唱歌的人。",
+            "notes": {
+              "piano": "簡單穩穩彈和弦，不要彈太密。",
+              "keyboard": "Pad 收暗一點，讓位給 Bass。",
+              "eguitar": "休息或只留很輕的背景長音。",
+              "aguitar": "穩穩刷扣或撥弦帶出拍子顆粒。",
+              "bass": "只彈簡潔的根音長音。",
+              "drums": "輕輕打穩拍子，保持收斂安靜。"
             },
-            widgets: []
+            "widgets": []
           },
           {
-            id: 'cue-4', time: 67, name: '預副歌 / 爬升', lead: '鋼琴 ＋ Bass',
-            summary: '音量慢慢往上爬，準備要衝進副歌了！',
-            notes: {
-              piano: '和弦慢慢變大聲、變厚。',
-              keyboard: '把 Pad 音色慢慢推亮。',
-              eguitar: '彈八度音慢慢變大聲。',
-              aguitar: '音量跟著大家一起變大。',
-              bass: '低音跟著音量慢慢推進。',
-              drums: '過門漸強準備敲鈸進副歌！',
+            "id": "cue-4",
+            "time": 67,
+            "name": "預副歌 / 爬升",
+            "lead": "鋼琴 ＋ Bass",
+            "summary": "音量慢慢往上爬，準備要衝進副歌了！",
+            "notes": {
+              "piano": "和弦慢慢變大聲、變厚。",
+              "keyboard": "把 Pad 音色慢慢推亮。",
+              "eguitar": "彈八度音慢慢變大聲。",
+              "aguitar": "音量跟著大家一起變大。",
+              "bass": "低音跟著音量慢慢推進。",
+              "drums": "過門漸強準備敲鈸進副歌！"
             },
-            widgets: []
+            "widgets": []
           },
           {
-            id: 'cue-5', time: 82, name: '副歌 1', lead: '主唱 ＋ 電吉他主奏動機',
-            summary: '全團一起打開！電吉他負責把亮點彈出來。',
-            notes: {
-              piano: '彈厚實的和弦與八度。',
-              keyboard: '切換到較亮的 Shimmer Pad。',
-              eguitar: '用八度／延遲旋律取代合成器。',
-              aguitar: '刷輕一點退到後面留空間。',
-              bass: '緊跟大鼓踩穩底部力量。',
-              drums: '打開 Hi-hat 與大鈸撐起氣勢。',
+            "id": "cue-5",
+            "time": 82,
+            "name": "副歌 1",
+            "lead": "主唱 ＋ 電吉他主奏動機",
+            "summary": "全團一起打開！電吉他負責把亮點彈出來。",
+            "notes": {
+              "piano": "彈厚實的和弦與八度。",
+              "keyboard": "切換到較亮的 Shimmer Pad。",
+              "eguitar": "用八度／延遲旋律取代合成器。",
+              "aguitar": "刷輕一點退到後面留空間。",
+              "bass": "緊跟大鼓踩穩底部力量。",
+              "drums": "打開 Hi-hat 與大鈸撐起氣勢。"
             },
-            widgets: [
-              { id: 'w-demo-1', type: 'note', instrument: 'aguitar', title: '合奏提醒', content: '副歌全開時木吉他先刷輕一點，把中間空間留給主唱和電吉他喔！' }
+            "widgets": [
+              {
+                "id": "w-demo-1",
+                "type": "note",
+                "instrument": "aguitar",
+                "title": "合奏提醒",
+                "content": "副歌全開時木吉他先刷輕一點，把中間空間留給主唱和電吉他喔！"
+              }
             ]
           },
           {
-            id: 'cue-6', time: 106, name: '橋段 / 段落轉折', lead: '爵士鼓 ＋ 電吉他',
-            summary: '情緒先稍微收一下、再慢慢疊起來製造張力。',
-            notes: {
-              piano: '做一些切分或留白幫大家蓄力。',
-              keyboard: '穩穩維持有空間感的 Pad。',
-              eguitar: '用重複短句或長延音堆疊張力。',
-              aguitar: '刷出明顯的切分節奏。',
-              bass: '穩穩推動低音跟著鼓走。',
-              drums: '用 Tom 鼓做出層次慢慢往上推。',
+            "id": "cue-6",
+            "time": 106,
+            "name": "橋段 / 段落轉折",
+            "lead": "爵士鼓 ＋ 電吉他",
+            "summary": "情緒先稍微收一下、再慢慢疊起來製造張力。",
+            "notes": {
+              "piano": "做一些切分或留白幫大家蓄力。",
+              "keyboard": "穩穩維持有空間感的 Pad。",
+              "eguitar": "用重複短句或長延音堆疊張力。",
+              "aguitar": "刷出明顯的切分節奏。",
+              "bass": "穩穩推動低音跟著鼓走。",
+              "drums": "用 Tom 鼓做出層次慢慢往上推。"
             },
-            widgets: []
+            "widgets": []
           },
           {
-            id: 'cue-7', time: 138, name: '副歌再現 / 堆疊', lead: '全團一起（Bass ＋ 鼓 ＋ 電吉他）',
-            summary: '整首歌最有力量、最澎湃的地方，全力推出去！',
-            notes: {
-              piano: '重音齊奏讓和弦又厚又滿。',
-              keyboard: '最厚的 Pad ＋ 亮音色全開。',
-              eguitar: '飽滿的長延音主奏。',
-              aguitar: '跟著全團有力地刷弦。',
-              bass: '飽滿長音或八度推進。',
-              drums: '拿出最大動態的副歌節奏！',
+            "id": "cue-7",
+            "time": 138,
+            "name": "副歌再現 / 堆疊",
+            "lead": "全團一起（Bass ＋ 鼓 ＋ 電吉他）",
+            "summary": "整首歌最有力量、最澎湃的地方，全力推出去！",
+            "notes": {
+              "piano": "重音齊奏讓和弦又厚又滿。",
+              "keyboard": "最厚的 Pad ＋ 亮音色全開。",
+              "eguitar": "飽滿的長延音主奏。",
+              "aguitar": "跟著全團有力地刷弦。",
+              "bass": "飽滿長音或八度推進。",
+              "drums": "拿出最大動態的副歌節奏！"
             },
-            widgets: []
+            "widgets": []
           },
           {
-            id: 'cue-8', time: 216, name: '尾段拉高 / Outro', lead: '電吉他 ＋ 鋼琴',
-            summary: '最後一次拉高後，慢慢安靜下來收尾。',
-            notes: {
-              piano: '回到高音區輕輕彈讓尾音散掉。',
-              keyboard: '安靜留下溫暖 Pad 直到結束。',
-              eguitar: '做短句回應後慢慢轉小淡出。',
-              aguitar: '跟著大家越來越小聲直到停止。',
-              bass: '停在主音長音自然淡出。',
-              drums: '用鈸輕輕滾奏或安靜收尾。',
+            "id": "cue-8",
+            "time": 216,
+            "name": "尾段拉高 / Outro",
+            "lead": "電吉他 ＋ 鋼琴",
+            "summary": "最後一次拉高後，慢慢安靜下來收尾。",
+            "notes": {
+              "piano": "回到高音區輕輕彈讓尾音散掉。",
+              "keyboard": "安靜留下溫暖 Pad 直到結束。",
+              "eguitar": "做短句回應後慢慢轉小淡出。",
+              "aguitar": "跟著大家越來越小聲直到停止。",
+              "bass": "停在主音長音自然淡出。",
+              "drums": "用鈸輕輕滾奏或安靜收尾。"
             },
-            widgets: []
+            "widgets": []
           }
         ]
       },
@@ -1202,10 +1249,10 @@
         showToast('已解鎖管理員編輯入口');
       }
     }
+
     let selectedInstrument = 'all';
     let activeCueId = null;
     let activeLyricIndex = 0;
-    let mobileLayoutMode = 'video-lyrics'; // 'video-lyrics' | 'lyrics-cards'
     let player = null;
     let isPlayerReady = false;
     let syncTimer = null;
@@ -1329,6 +1376,7 @@
       stgIcon.className = isAdminMode ? 'ph-bold ph-lock-simple-open text-base' : 'ph ph-lock-simple text-base';
       stgText.textContent = isAdminMode ? '結束編輯' : '管理員編輯';
 
+      renderSongGrid();
       showToast(isAdminMode ? '已開啟管理員編輯模式' : '已回到乾淨的樂手檢視模式');
     }
 
@@ -1352,28 +1400,25 @@
       renderSyncLyrics();
       renderTimeline();
 
-      // 更新外部 YouTube 開啟連結（供手機 Safari 備援開啟）
       const extYt = document.getElementById('openYtExternalLink');
       if (extYt) {
         extYt.href = song.videoId ? `https://www.youtube.com/watch?v=${encodeURIComponent(song.videoId)}` : 'https://www.youtube.com';
       }
 
-      // 確保進入舞台（容器已可見）後再建立或載入 YouTube 影片，避免隱形或高度塌陷（並對手機 Safari 加入重試）
       const ensureYtReady = (attempt = 0) => {
         if (currentView !== 'stage') return;
         if (player && isPlayerReady && typeof player.loadVideoById === 'function') {
           player.loadVideoById(song.videoId);
         } else if (window.YT && typeof window.YT.Player === 'function') {
           initYouTubePlayer(song.videoId);
-        } else if (attempt < 20) {
+        } else if (attempt < 12) {
           setTimeout(() => ensureYtReady(attempt + 1), 250);
+        } else {
+          renderFallbackYouTubeIframe(song.videoId);
         }
       };
       setTimeout(() => ensureYtReady(0), 80);
     }
-
-    // 簡化版手機版面輔助（已改為 CSS scroll-snap 隱形自動吸附，不再隱藏影片）
-    function applyMobileLayoutMode() {}
 
     function openLibraryView() {
       currentView = 'library';
@@ -1579,31 +1624,36 @@
     });
 
     // =========================================================
-    // 6. YouTube 播放器與時間同步
+    // 6. YouTube 播放器與時間同步（含手機／Google Sites 自動備援）
     // =========================================================
+    function renderFallbackYouTubeIframe(videoId) {
+      const box = document.querySelector('#videoPanel .yt-safari-box');
+      if (!box) return;
+      const safeId = encodeURIComponent(videoId || 'vMQj8rrqEtc');
+      box.innerHTML = `<iframe id="ytPlayer" src="https://www.youtube-nocookie.com/embed/${safeId}?rel=0&playsinline=1&modestbranding=1" class="absolute inset-0 w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+    }
+
     function initYouTubePlayer(videoId) {
       if (player && typeof player.destroy === 'function') {
         try { player.destroy(); } catch (e) {}
       }
       isPlayerReady = false;
-      const target = document.getElementById('ytPlayer');
-      if (!target) return;
+      const box = document.querySelector('#videoPanel .yt-safari-box');
+      if (!box) return;
+      if (!document.getElementById('ytPlayer') || document.getElementById('ytPlayer').tagName === 'IFRAME') {
+        box.innerHTML = '<div id="ytPlayer" class="absolute inset-0 w-full h-full"></div>';
+      }
 
       player = new YT.Player('ytPlayer', {
         width: '100%',
         height: '100%',
+        host: 'https://www.youtube-nocookie.com',
         videoId: videoId || 'vMQj8rrqEtc',
         playerVars: {
           rel: 0,
           modestbranding: 1,
           playsinline: 1,
-          enablejsapi: 1,
-          ...(window.location.origin &&
-              window.location.origin.startsWith('http') &&
-              !window.location.origin.includes('googleusercontent') &&
-              !window.location.origin.includes('gstatic')
-              ? { origin: window.location.origin }
-              : {})
+          enablejsapi: 1
         },
         events: {
           onReady: (e) => {
@@ -1621,6 +1671,9 @@
             isPlayerReady = true;
             startSyncLoop();
           },
+          onError: () => {
+            renderFallbackYouTubeIframe(videoId);
+          },
           onStateChange: (e) => {
             const dot = document.getElementById('liveDot');
             if (e.data === YT.PlayerState.PLAYING) {
@@ -1634,7 +1687,6 @@
     }
 
     window.onYouTubeIframeAPIReady = function () {
-      // 如果使用者已經點進單曲舞台，才立刻建立播放器（避免在 hidden 狀態下高度變 0）
       if (currentView === 'stage') {
         const song = getActiveSong();
         initYouTubePlayer(song?.videoId || 'vMQj8rrqEtc');
@@ -1661,7 +1713,6 @@
       const song = getActiveSong();
       if (!song) return;
 
-      // 同步段落
       if (song.cues?.length) {
         let matched = song.cues[0];
         for (let i = 0; i < song.cues.length; i++) {
@@ -1674,7 +1725,6 @@
         }
       }
 
-      // 同步 3 句動態歌詞
       const lines = song.syncLyrics || [];
       if (lines.length) {
         let idx = 0;
@@ -1695,12 +1745,12 @@
         if (typeof player.playVideo === 'function') player.playVideo();
         syncByTime(sec);
       } else {
-        showToast('播放器載入中，請稍候', true);
+        showToast('可點右側 YT ↗ 直接開啟影片播放', true);
       }
     }
 
     // =========================================================
-    // 7. 視圖二：渲染樂器篩選、3 句動態歌詞、橫向段落小卡
+    // 7. 視圖二：渲染樂器篩選、動態歌詞、橫向段落小卡
     // =========================================================
     function renderInstrumentFilters() {
       const bar = document.getElementById('instrumentFilterBar');
@@ -2487,9 +2537,6 @@
     document.getElementById('libAdminToggleBtn').addEventListener('click', toggleAdminMode);
     document.getElementById('stageAdminToggleBtn').addEventListener('click', toggleAdminMode);
     document.getElementById('backToLibraryBtn').addEventListener('click', openLibraryView);
-    document.querySelectorAll('.mobile-mode-btn').forEach(btn => {
-      btn.addEventListener('click', () => applyMobileLayoutMode(btn.dataset.mobileMode));
-    });
     document.querySelector('#libraryView h1')?.addEventListener('click', handleTitleUnlockTap);
     document.getElementById('songTitleDisplay')?.addEventListener('click', handleTitleUnlockTap);
     document.getElementById('songSearchInput').addEventListener('input', (e) => {
@@ -2618,4 +2665,3 @@
   </script>
 </body>
 </html>
-
