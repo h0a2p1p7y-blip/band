@@ -756,11 +756,18 @@
 
     async function initCloudSync() {
       try {
-        if (typeof __firebase_config === 'undefined') {
-          console.info('未偵測到雲端設定，目前以本機模式運行');
-          return;
-        }
-        const firebaseConfig = JSON.parse(__firebase_config);
+        const defaultFirebaseConfig = {
+          apiKey: "AIzaSyCRJoHDObWbILsWeavA5XdKgHwSXjro3nI",
+          authDomain: "band-sync-a96aa.firebaseapp.com",
+          projectId: "band-sync-a96aa",
+          storageBucket: "band-sync-a96aa.firebasestorage.app",
+          messagingSenderId: "927980827818",
+          appId: "1:927980827818:web:8e114f191d8aa390364cd3",
+          measurementId: "G-LPTESLLZCG"
+        };
+        const firebaseConfig = (typeof __firebase_config !== 'undefined')
+          ? JSON.parse(__firebase_config)
+          : defaultFirebaseConfig;
         const app = initializeApp(firebaseConfig);
         db = getFirestore(app);
         auth = getAuth(app);
