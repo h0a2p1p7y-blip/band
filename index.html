@@ -10,7 +10,7 @@
     tailwind.config = {
       darkMode: 'class',
       theme: {
-        extend: { 
+        extend: {
           colors: {
             stage: {
               bg: '#0b1120',
@@ -148,7 +148,7 @@
       }
     }
 
-    /* 編輯歌詞秒數模式：將 YouTube 播放器浮動停靠至側邊／上方（不搬移 DOM，避免 iframe 重載） */
+    /* 編輯歌詞秒數模式：將 YouTube 播放器浮動停靠至左下角、歌詞積木箱停靠至左上角 */
     @media (min-width: 1024px) {
       body.lyrics-editing #videoPanel {
         position: fixed !important;
@@ -221,7 +221,6 @@
   <!-- 視圖一：詩歌庫選歌大廳（預設首頁）                           -->
   <!-- ========================================================= -->
   <div id="libraryView" class="min-h-screen flex flex-col">
-    <!-- 頂部導覽列 -->
     <header class="sticky top-0 z-30 bg-stage-bg/95 backdrop-blur-md border-b border-stage-border shadow-lg">
       <div class="max-w-[1440px] mx-auto px-4 sm:px-8 py-4 flex items-center justify-between gap-4">
         <div class="flex items-center gap-3.5 min-w-0">
@@ -245,10 +244,8 @@
       </div>
     </header>
 
-    <!-- 搜尋列 + 3 顆大分類按鈕（全部 / 讚美 / 敬拜） -->
     <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-8 py-6 sm:py-8 flex flex-col gap-6">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <!-- 搜尋框 -->
         <div class="relative flex-1 max-w-xl">
           <i class="ph-bold ph-magnifying-glass text-xl text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
           <input
@@ -259,7 +256,6 @@
           />
         </div>
 
-        <!-- 管理員新增詩歌按鈕 -->
         <button
           id="addSongBtn"
           type="button"
@@ -270,15 +266,8 @@
         </button>
       </div>
 
-      <!-- 3 個分類篩選大按鈕：全部 / 讚美 / 敬拜 -->
-      <div id="categoryFilterBar" class="flex items-center gap-3 flex-wrap">
-        <!-- JS 動態產生 -->
-      </div>
-
-      <!-- 詩歌卡片網格 -->
-      <div id="songGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 pb-12">
-        <!-- JS 動態產生 -->
-      </div>
+      <div id="categoryFilterBar" class="flex items-center gap-3 flex-wrap"></div>
+      <div id="songGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 pb-12"></div>
     </main>
   </div>
 
@@ -286,10 +275,8 @@
   <!-- 視圖二：單曲同步排練舞台（電腦版 50%/50% 單頁無外層捲軸）    -->
   <!-- ========================================================= -->
   <div id="stageView" class="hidden flex-col min-h-screen lg:h-screen lg:overflow-hidden">
-    <!-- 極簡 Header：左返回詩歌庫 + 右單一管理員切換 -->
     <header class="shrink-0 bg-stage-bg/95 backdrop-blur-md border-b border-stage-border z-30">
       <div class="w-full px-3 sm:px-5 py-2.5 flex flex-col gap-2">
-        <!-- 第一列 -->
         <div class="flex items-center justify-between gap-3">
           <div class="flex items-center gap-2.5 min-w-0">
             <button
@@ -319,13 +306,20 @@
           </button>
         </div>
 
-        <!-- 第二列：樂器視角切換大按鈕 -->
         <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
           <div id="instrumentFilterBar" class="flex items-center gap-2 shrink-0"></div>
         </div>
 
-        <!-- 第三列：管理員工具列 -->
         <div class="admin-only pt-2 border-t border-amber-500/30 flex flex-wrap items-center gap-2">
+          <button
+            id="editCurrentSongBtn"
+            type="button"
+            class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition-colors"
+          >
+            <i class="ph-bold ph-pencil-simple text-base"></i>
+            <span>編輯歌曲 / 原調</span>
+          </button>
+
           <button
             id="openLyricsEditorBtn"
             type="button"
@@ -333,6 +327,16 @@
           >
             <i class="ph-bold ph-microphone-stage text-base"></i>
             <span>編輯每秒歌詞與和弦</span>
+          </button>
+
+          <button
+            id="applyChordTransposeBtn"
+            type="button"
+            class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-xs sm:text-sm transition-colors"
+            title="將目前選擇的移調結果永久寫入歌詞和弦（不動音檔與段落小卡）"
+          >
+            <i class="ph-bold ph-arrows-down-up text-base"></i>
+            <span>套用目前和弦移調</span>
           </button>
 
           <button
@@ -372,11 +376,8 @@
       </div>
     </header>
 
-    <!-- 單頁舞台：手機／平板為隱形上下自動吸附雙屏，電腦版為 50% / 50% 單頁無外層捲軸 -->
     <main id="stageMain" class="flex-1 flex flex-col gap-3 p-3 sm:px-5 sm:py-3 overflow-y-auto lg:overflow-hidden min-h-0">
-      <!-- 上半部（電腦版 50% 高度）：手機／平板自動展開為「YouTube 播放器」→「動態歌詞（sticky 吸附於第二屏頂部）」 -->
       <section class="flex flex-col gap-3 lg:grid lg:grid-cols-12 lg:h-[50%] min-h-0 shrink-0 lg:shrink">
-        <!-- YouTube 播放器：手機／平板第一吸附屏頂部（16:9 固定比例不被壓扁），電腦版右上角 -->
         <div id="videoPanel" class="mobile-snap-anchor order-1 lg:order-2 lg:col-span-5 rounded-2xl overflow-hidden bg-black border-2 border-stage-border flex flex-col w-full shrink-0 lg:shrink lg:min-h-0">
           <div class="yt-safari-box relative w-full lg:flex-1 bg-black lg:min-h-0">
             <div id="ytPlayer" class="absolute inset-0 w-full h-full"></div>
@@ -400,26 +401,26 @@
           </div>
         </div>
 
-        <!-- 動態歌詞與等寬空格對位和弦：手機／平板固定高度方格可內部捲動，電腦版左上角 -->
         <div class="mobile-snap-anchor order-2 lg:order-1 lg:col-span-7 sticky top-0 z-20 lg:static rounded-2xl bg-stage-card border-2 border-amber-500/40 flex flex-col overflow-hidden h-[280px] sm:h-[320px] lg:h-auto lg:min-h-0 shadow-xl lg:shadow-none">
-          <div class="px-4 py-2 bg-stage-surface border-b border-stage-border flex items-center justify-between gap-2 shrink-0">
+          <div class="px-4 py-2 bg-stage-surface border-b border-stage-border flex items-center justify-between gap-2 shrink-0 flex-wrap">
             <div class="flex items-center gap-2 text-amber-400 font-bold text-xs sm:text-sm">
               <i class="ph-bold ph-microphone-stage text-base"></i>
               <span>動態歌詞與和弦</span>
             </div>
             <div class="flex items-center gap-2">
+              <div class="inline-flex items-center rounded-lg bg-stage-card border border-stage-border overflow-hidden text-xs font-mono">
+                <span class="px-2 py-0.5 text-slate-400 border-r border-stage-border select-none">Key</span>
+                <select id="transposeKeySelect" class="bg-stage-card text-amber-300 font-bold px-2 py-0.5 focus:outline-none cursor-pointer" title="選擇目標調性"></select>
+              </div>
               <span id="lyricsCurrentTimeBadge" class="font-mono text-xs px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30">0:00</span>
               <span class="text-[11px] text-slate-400 hidden sm:inline">點任一句可跳轉秒數</span>
             </div>
           </div>
 
-          <div id="syncLyricsStage" class="relative flex-1 flex flex-col items-center gap-2 px-4 py-4 lg:py-12 overflow-y-auto stage-scroll scroll-smooth select-none min-h-0">
-            <!-- JS 動態渲染：完整可上下滑動歌詞列表 -->
-          </div>
+          <div id="syncLyricsStage" class="relative flex-1 flex flex-col items-center gap-2 px-4 py-4 lg:py-12 overflow-y-auto stage-scroll scroll-smooth select-none min-h-0"></div>
         </div>
       </section>
 
-      <!-- 下半部（電腦版 50% 高度）：手機／平板第二吸附屏的橫向段落小卡區 -->
       <section class="mobile-snap-anchor flex flex-col gap-1.5 min-h-[55vh] lg:min-h-0 lg:h-[50%] shrink-0 lg:shrink">
         <div class="flex items-center justify-between px-1 shrink-0">
           <div class="flex items-center gap-2">
@@ -430,9 +431,7 @@
           <span class="text-xs text-slate-400 hidden sm:inline">點擊任一張卡片立即跳轉並對齊左下角</span>
         </div>
 
-        <div id="timelineList" class="stage-scroll flex-1 flex flex-row items-stretch gap-4 overflow-x-auto overflow-y-hidden px-3 pt-2 pb-4 min-h-0">
-          <!-- JS 動態渲染橫向卡片 -->
-        </div>
+        <div id="timelineList" class="stage-scroll flex-1 flex flex-row items-stretch gap-4 overflow-x-auto overflow-y-hidden px-3 pt-2 pb-4 min-h-0"></div>
       </section>
     </main>
   </div>
@@ -456,12 +455,29 @@
           <label class="block text-xs text-slate-400 mb-1">樂團 / 歌手</label>
           <input id="editSongSubtitle" type="text" placeholder="例如：Hillsong Worship ft. 約書亞樂團" class="w-full bg-stage-surface border border-stage-border rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-amber-500" />
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="block text-xs text-slate-400 mb-1">分類</label>
             <select id="editSongCategory" class="w-full bg-stage-surface border border-stage-border rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-amber-500">
               <option value="敬拜">敬拜</option>
               <option value="讚美">讚美</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">原調 (Key)</label>
+            <select id="editSongKey" class="w-full bg-stage-surface border border-stage-border rounded-xl px-3 py-2.5 text-amber-300 font-mono focus:outline-none focus:border-amber-500">
+              <option value="C">C</option>
+              <option value="Db">Db</option>
+              <option value="D" selected>D</option>
+              <option value="Eb">Eb</option>
+              <option value="E">E</option>
+              <option value="F">F</option>
+              <option value="Gb">Gb</option>
+              <option value="G">G</option>
+              <option value="Ab">Ab</option>
+              <option value="A">A</option>
+              <option value="Bb">Bb</option>
+              <option value="B">B</option>
             </select>
           </div>
           <div>
@@ -488,14 +504,14 @@
       </div>
       <form id="cueForm" class="p-5 overflow-y-auto flex flex-col gap-4 text-sm">
         <input type="hidden" id="editCueId" />
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs text-slate-400 mb-1">開始時間 (分:秒)</label>
-            <input id="editTime" type="text" required placeholder="1:22" class="w-full font-mono text-base bg-stage-surface border border-stage-border rounded-xl px-3 py-2 text-amber-300 focus:outline-none focus:border-amber-500" />
+            <label class="block text-xs text-slate-400 mb-1">開始時間（分:秒，例如 0:36）</label>
+            <input id="editTime" type="text" required placeholder="0:00" class="w-full bg-stage-surface border border-stage-border rounded-xl px-3 py-2 text-amber-300 font-mono focus:outline-none focus:border-amber-500" />
           </div>
-          <div class="sm:col-span-2">
+          <div>
             <label class="block text-xs text-slate-400 mb-1">段落名稱</label>
-            <input id="editName" type="text" required placeholder="例如 副歌 1" class="w-full text-base bg-stage-surface border border-stage-border rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500" />
+            <input id="editName" type="text" required placeholder="例如：主歌 1" class="w-full bg-stage-surface border border-stage-border rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500" />
           </div>
         </div>
         <div>
@@ -518,9 +534,8 @@
     </div>
   </div>
 
-  <!-- Modal：編輯每秒動態歌詞與和弦（等寬雙行空格對位） -->
+  <!-- Modal：編輯每秒動態歌詞與和弦（等寬雙行空格對位 ＋ 左上角歌詞積木箱） -->
   <div id="lyricsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-5">
-    <!-- 左上角浮動：歌詞積木箱（電腦版編輯模式顯示，位於 YouTube 播放器上方） -->
     <aside id="lyricBlocksPanel" class="hidden flex-col rounded-2xl bg-stage-card border-2 border-emerald-500/60 shadow-2xl overflow-hidden">
       <div class="px-4 py-3 bg-stage-surface border-b border-stage-border flex items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-2 min-w-0">
@@ -530,7 +545,6 @@
         <span class="text-[11px] text-slate-400 shrink-0">可拖曳或點＋抓秒</span>
       </div>
 
-      <!-- 快速新增積木 -->
       <div class="p-3 bg-stage-bg/60 border-b border-stage-border flex flex-col gap-1.5 shrink-0">
         <input id="blockChordsInput" type="text" placeholder="和弦行（選填，例：D   A   E）" class="w-full font-mono text-xs bg-stage-surface border border-stage-border rounded-lg px-2.5 py-1.5 text-amber-300 focus:outline-none focus:border-emerald-400 whitespace-pre" />
         <div class="flex items-center gap-1.5">
@@ -541,10 +555,7 @@
         </div>
       </div>
 
-      <!-- 積木列表 -->
-      <div id="lyricBlocksList" class="p-3 overflow-y-auto flex-1 flex flex-col gap-2 stage-scroll min-h-0">
-        <!-- JS 動態渲染 -->
-      </div>
+      <div id="lyricBlocksList" class="p-3 overflow-y-auto flex-1 flex flex-col gap-2 stage-scroll min-h-0"></div>
     </aside>
 
     <div class="bg-stage-card border border-stage-border rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
@@ -627,7 +638,7 @@
     </div>
   </div>
 
-  <!-- Modal：新增 / 編輯積木小工具（含適用樂器標籤與直接麥克風錄音） -->
+  <!-- Modal：新增 / 編輯積木小工具（適用樂器可複選 ＋ 內嵌錄音） -->
   <div id="widgetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-5">
     <div class="bg-stage-card border border-stage-border rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-4 bg-stage-surface border-b border-stage-border flex items-center justify-between">
@@ -653,9 +664,7 @@
           </div>
           <div>
             <label class="block text-xs text-slate-400 mb-1">適用樂器標籤（可複選）</label>
-            <div id="widgetInstrumentGroup" class="flex flex-wrap gap-1.5 bg-stage-surface border border-stage-border rounded-xl p-2 min-h-[42px]">
-              <!-- JS 動態產生複選標籤 -->
-            </div>
+            <div id="widgetInstrumentGroup" class="flex flex-wrap gap-1.5 bg-stage-surface border border-stage-border rounded-xl p-2 min-h-[42px]"></div>
           </div>
         </div>
 
@@ -741,7 +750,7 @@
   <!-- YouTube IFrame API -->
   <script src="https://www.youtube.com/iframe_api"></script>
 
-  <!-- 雲端即時同步模組（自動同步詩歌庫與樂器清單） -->
+  <!-- 雲端即時同步模組（Firebase Firestore） -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -782,8 +791,14 @@
 
         isCloudReady = true;
         listenToCloudData();
+        if (typeof window.showToast === 'function') {
+          window.showToast('雲端同步已連線');
+        }
       } catch (err) {
         console.warn('雲端同步初始化失敗，已自動切換為本機模式：', err);
+        if (typeof window.showToast === 'function') {
+          window.showToast('雲端連線失敗：' + (err.code || err.message), true);
+        }
       }
     }
 
@@ -852,14 +867,24 @@
     window.__saveLibraryToCloud = async function (songsArray) {
       if (!isCloudReady || !db || !currentUser || isApplyingRemoteUpdate) return;
       try {
+        const jsonStr = JSON.stringify(songsArray);
+        if (jsonStr.length > 900000) {
+          if (typeof window.showToast === 'function') {
+            window.showToast('資料超過雲端單筆上限(約1MB)，請改用雲端連結取代大音檔/圖片', true);
+          }
+          return;
+        }
         const libraryDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'band_sync', 'library');
         await setDoc(libraryDocRef, {
-          songsJson: JSON.stringify(songsArray),
+          songsJson: jsonStr,
           updatedAt: Date.now(),
           updatedBy: currentUser.uid
         });
       } catch (err) {
         console.warn('儲存詩歌庫到雲端失敗：', err);
+        if (typeof window.showToast === 'function') {
+          window.showToast('雲端儲存失敗：' + (err.code || err.message), true);
+        }
       }
     };
 
@@ -874,15 +899,19 @@
         });
       } catch (err) {
         console.warn('儲存樂器清單到雲端失敗：', err);
+        if (typeof window.showToast === 'function') {
+          window.showToast('雲端儲存樂器失敗：' + (err.code || err.message), true);
+        }
       }
     };
 
     initCloudSync();
   </script>
 
+  <!-- 主應用程式邏輯 -->
   <script>
     // =========================================================
-    // 1. 常數與預設詩歌庫（分類嚴格限定為：全部 / 讚美 / 敬拜）
+    // 1. 常數與預設詩歌庫
     // =========================================================
     const CATEGORIES = ['全部', '讚美', '敬拜'];
 
@@ -928,41 +957,42 @@
         "title": "仰望神兒子 / Look To The Son",
         "subtitle": "Hillsong Worship ft. 約書亞樂團、曾晨恩",
         "category": "敬拜",
+        "originalKey": "C",
         "syncLyrics": [
-          { "time": 4,   "chords": "         D   A       E",   "lyric": "我仰望神兒子   注目在救主身上" },
-          { "time": 11,  "chords": "         D   A       E",   "lyric": "看見愛的形象   我永遠要讚美祂" },
-          { "time": 19,  "chords": "E         ",                 "lyric": "Oh 仰望神兒子" },
-          { "time": 21,  "chords": "D  A  E",                    "lyric": "間奏" },
-          { "time": 37,  "chords": "   D  A         E",          "lyric": "救恩 撕裂黑夜的沉寂" },
-          { "time": 44,  "chords": "      D       A        E",   "lyric": "看見神的國 在光速中迸發出色彩" },
-          { "time": 52,  "chords": "  D   A        E",           "lyric": "自由 改變屬靈的空氣" },
-          { "time": 59,  "chords": "    D       A          E",   "lyric": "當明光照耀 幽暗逝去 就不再環繞" },
-          { "time": 67,  "chords": "D         A         E",      "lyric": "從那高天之上 愛為我們降下" },
-          { "time": 75,  "chords": "D         A     E",          "lyric": "永活永在君王 耶穌 我神" },
-          { "time": 82,  "chords": "         D   A       E",   "lyric": "我仰望神兒子   注目在救主身上" },
-          { "time": 90,  "chords": "         D   A       E",   "lyric": "看見愛的形象   我永遠要讚美祂" },
-          { "time": 98,  "chords": "E",                          "lyric": "Oh 仰望神兒子" },
-          { "time": 100, "chords": "D  A  E",                    "lyric": "間奏" },
-          { "time": 107, "chords": "  D    A         E",         "lyric": "受造物 神的國就要臨到" },
-          { "time": 115, "chords": "     D    A           E",    "lyric": "看天國盼望像 初昇的太陽閃亮" },
-          { "time": 122, "chords": "    D   A          E",       "lyric": "現在永遠 從死亡中得釋放" },
-          { "time": 130, "chords": "     D       A          E",  "lyric": "愛一無所懼 勝過黑暗祂彰顯真光" },
-          { "time": 138, "chords": "     D    A     E",          "lyric": "從那高天之上 愛為我們降下" },
-          { "time": 146, "chords": "     D     A       E",       "lyric": "永活永在君王  耶穌我神 " },
-          { "time": 153, "chords": "         D   A       E",   "lyric": "我仰望神兒子   注目在救主身上" },
-          { "time": 161, "chords": "         D   A       E",   "lyric": "看見愛的形像    我永遠要讚美祂" },
-          { "time": 169, "chords": "E",                          "lyric": "Oh 仰望神兒子" },
-          { "time": 171, "chords": "D  A  E",                    "lyric": "間奏" },
-          { "time": 185, "chords": "D         A         E",      "lyric": "從那高天之上 愛為我們降下" },
-          { "time": 193, "chords": "      D   A      E",         "lyric": "永活永在君王 耶穌  我神" },
-          { "time": 201, "chords": "D         A         E",      "lyric": "從那高天之上 愛為我們降下" },
-          { "time": 209, "chords": "     D     A    E",          "lyric": "永活永在君王 耶穌 我神" },
-          { "time": 216, "chords": "E",                          "lyric": "Oh 仰望神兒子" },
-          { "time": 224, "chords": "D  A  E",                    "lyric": "間奏" },
-          { "time": 232, "chords": "         D   A       E",   "lyric": "我仰望神兒子   注目在救主身上" },
-          { "time": 240, "chords": "         D   A       E",   "lyric": "看見愛的形像   我永遠要讚美祂" },
-          { "time": 247, "chords": "E",                          "lyric": "Oh 仰望神兒子" },
-          { "time": 249, "chords": "D  A  E",                    "lyric": "尾奏" }
+          { "time": 4,   "chords": "         F   C       G",   "lyric": "我仰望神兒子   注目在救主身上" },
+          { "time": 11,  "chords": "         F   C       G",   "lyric": "看見愛的形象   我永遠要讚美祂" },
+          { "time": 19,  "chords": "G         ",                 "lyric": "Oh 仰望神兒子" },
+          { "time": 21,  "chords": "F  C  G",                    "lyric": "間奏" },
+          { "time": 37,  "chords": "   F  C         G",          "lyric": "救恩 撕裂黑夜的沉寂" },
+          { "time": 44,  "chords": "      F       C        G",   "lyric": "看見神的國 在光速中迸發出色彩" },
+          { "time": 52,  "chords": "  F   C        G",           "lyric": "自由 改變屬靈的空氣" },
+          { "time": 59,  "chords": "    F       C          G",   "lyric": "當明光照耀 幽暗逝去 就不再環繞" },
+          { "time": 67,  "chords": "F         C         G",      "lyric": "從那高天之上 愛為我們降下" },
+          { "time": 75,  "chords": "F         C     G",          "lyric": "永活永在君王 耶穌 我神" },
+          { "time": 82,  "chords": "         F   C       G",   "lyric": "我仰望神兒子   注目在救主身上" },
+          { "time": 90,  "chords": "         F   C       G",   "lyric": "看見愛的形象   我永遠要讚美祂" },
+          { "time": 98,  "chords": "G",                          "lyric": "Oh 仰望神兒子" },
+          { "time": 100, "chords": "F  C  G",                    "lyric": "間奏" },
+          { "time": 107, "chords": "  F    C         G",         "lyric": "受造物 神的國就要臨到" },
+          { "time": 115, "chords": "     F    C           G",    "lyric": "看天國盼望像 初昇的太陽閃亮" },
+          { "time": 122, "chords": "    F   C          G",       "lyric": "現在永遠 從死亡中得釋放" },
+          { "time": 130, "chords": "     F       C          G",  "lyric": "愛一無所懼 勝過黑暗祂彰顯真光" },
+          { "time": 138, "chords": "     F    C     G",          "lyric": "從那高天之上 愛為我們降下" },
+          { "time": 146, "chords": "     F     C       G",       "lyric": "永活永在君王  耶穌我神 " },
+          { "time": 153, "chords": "         F   C       G",   "lyric": "我仰望神兒子   注目在救主身上" },
+          { "time": 161, "chords": "         F   C       G",   "lyric": "看見愛的形像    我永遠要讚美祂" },
+          { "time": 169, "chords": "G",                          "lyric": "Oh 仰望神兒子" },
+          { "time": 171, "chords": "F  C  G",                    "lyric": "間奏" },
+          { "time": 185, "chords": "F         C         G",      "lyric": "從那高天之上 愛為我們降下" },
+          { "time": 193, "chords": "      F   C      G",         "lyric": "永活永在君王 耶穌  我神" },
+          { "time": 201, "chords": "F         C         G",      "lyric": "從那高天之上 愛為我們降下" },
+          { "time": 209, "chords": "     F     C    G",          "lyric": "永活永在君王 耶穌 我神" },
+          { "time": 216, "chords": "G",                          "lyric": "Oh 仰望神兒子" },
+          { "time": 224, "chords": "F  C  G",                    "lyric": "間奏" },
+          { "time": 232, "chords": "         F   C       G",   "lyric": "我仰望神兒子   注目在救主身上" },
+          { "time": 240, "chords": "         F   C       G",   "lyric": "看見愛的形像   我永遠要讚美祂" },
+          { "time": 247, "chords": "G",                          "lyric": "Oh 仰望神兒子" },
+          { "time": 249, "chords": "F  C  G",                    "lyric": "尾奏" }
         ],
         "cues": [
           {
@@ -971,14 +1001,7 @@
             "name": "副歌",
             "lead": "吉他",
             "summary": "",
-            "notes": {
-              "piano": "只需壓第一拍和弦",
-              "keyboard": "和弦壓好",
-              "eguitar": "",
-              "aguitar": "刷滿",
-              "bass": "",
-              "drums": "大鼓"
-            },
+            "notes": { "piano": "只需壓第一拍和弦", "keyboard": "和弦壓好", "eguitar": "", "aguitar": "刷滿", "bass": "", "drums": "大鼓" },
             "widgets": []
           },
           {
@@ -987,23 +1010,8 @@
             "name": "間奏",
             "lead": "五檔 k2、電吉他",
             "summary": "",
-            "notes": {
-              "piano": "",
-              "keyboard": "主奏旋律、壓和弦",
-              "eguitar": "主奏旋律",
-              "aguitar": "和弦刷滿",
-              "bass": "",
-              "drums": ""
-            },
-            "widgets": [
-              {
-                "id": "w-1798122359536",
-                "type": "audio",
-                "instrument": "keyboard",
-                "title": "",
-                "src": "blob:https://h0a2p1p7y-blip.github.io/ca1d1322-33bb-41ae-9303-a7f14910edf2"
-              }
-            ]
+            "notes": { "piano": "", "keyboard": "主奏旋律、壓和弦", "eguitar": "主奏旋律", "aguitar": "和弦刷滿", "bass": "", "drums": "" },
+            "widgets": []
           },
           {
             "id": "cue-1798121039537",
@@ -1011,14 +1019,7 @@
             "name": "主歌1",
             "lead": "",
             "summary": "",
-            "notes": {
-              "piano": "和弦、高音經過音",
-              "keyboard": "和弦",
-              "eguitar": "收",
-              "aguitar": "刷滿",
-              "bass": "",
-              "drums": ""
-            },
+            "notes": { "piano": "和弦、高音經過音", "keyboard": "和弦", "eguitar": "收", "aguitar": "刷滿", "bass": "", "drums": "" },
             "widgets": []
           },
           {
@@ -1027,14 +1028,7 @@
             "name": "Pre-Chorus",
             "lead": "",
             "summary": "",
-            "notes": {
-              "piano": "",
-              "keyboard": "",
-              "eguitar": "旋律",
-              "aguitar": "",
-              "bass": "",
-              "drums": "小鼓節奏"
-            },
+            "notes": { "piano": "", "keyboard": "", "eguitar": "旋律", "aguitar": "", "bass": "", "drums": "小鼓節奏" },
             "widgets": []
           },
           {
@@ -1043,14 +1037,7 @@
             "name": "副歌1",
             "lead": "",
             "summary": "",
-            "notes": {
-              "piano": "",
-              "keyboard": "",
-              "eguitar": "",
-              "aguitar": "",
-              "bass": "",
-              "drums": ""
-            },
+            "notes": { "piano": "", "keyboard": "", "eguitar": "", "aguitar": "", "bass": "", "drums": "" },
             "widgets": []
           },
           {
@@ -1059,14 +1046,7 @@
             "name": "間奏",
             "lead": "",
             "summary": "",
-            "notes": {
-              "piano": "",
-              "keyboard": "",
-              "eguitar": "",
-              "aguitar": "",
-              "bass": "",
-              "drums": ""
-            },
+            "notes": { "piano": "", "keyboard": "", "eguitar": "", "aguitar": "", "bass": "", "drums": "" },
             "widgets": []
           },
           {
@@ -1075,14 +1055,7 @@
             "name": "主歌2",
             "lead": "",
             "summary": "",
-            "notes": {
-              "piano": "",
-              "keyboard": "",
-              "eguitar": "",
-              "aguitar": "",
-              "bass": "",
-              "drums": ""
-            },
+            "notes": { "piano": "", "keyboard": "", "eguitar": "", "aguitar": "", "bass": "", "drums": "" },
             "widgets": []
           },
           {
@@ -1091,14 +1064,7 @@
             "name": "Pre-Chorus",
             "lead": "",
             "summary": "",
-            "notes": {
-              "piano": "",
-              "keyboard": "",
-              "eguitar": "",
-              "aguitar": "",
-              "bass": "",
-              "drums": ""
-            },
+            "notes": { "piano": "", "keyboard": "", "eguitar": "", "aguitar": "", "bass": "", "drums": "" },
             "widgets": []
           },
           {
@@ -1107,14 +1073,7 @@
             "name": "副歌2",
             "lead": "",
             "summary": "",
-            "notes": {
-              "piano": "",
-              "keyboard": "",
-              "eguitar": "",
-              "aguitar": "",
-              "bass": "",
-              "drums": ""
-            },
+            "notes": { "piano": "", "keyboard": "", "eguitar": "", "aguitar": "", "bass": "", "drums": "" },
             "widgets": []
           },
           {
@@ -1123,14 +1082,7 @@
             "name": "間奏",
             "lead": "",
             "summary": "",
-            "notes": {
-              "piano": "",
-              "keyboard": "",
-              "eguitar": "",
-              "aguitar": "",
-              "bass": "",
-              "drums": ""
-            },
+            "notes": { "piano": "", "keyboard": "", "eguitar": "", "aguitar": "", "bass": "", "drums": "" },
             "widgets": []
           },
           {
@@ -1139,14 +1091,7 @@
             "name": "Pre-Chorus",
             "lead": "",
             "summary": "",
-            "notes": {
-              "piano": "",
-              "keyboard": "",
-              "eguitar": "",
-              "aguitar": "",
-              "bass": "",
-              "drums": ""
-            },
+            "notes": { "piano": "", "keyboard": "", "eguitar": "", "aguitar": "", "bass": "", "drums": "" },
             "widgets": []
           },
           {
@@ -1155,14 +1100,7 @@
             "name": "間奏",
             "lead": "",
             "summary": "",
-            "notes": {
-              "piano": "",
-              "keyboard": "",
-              "eguitar": "",
-              "aguitar": "",
-              "bass": "",
-              "drums": ""
-            },
+            "notes": { "piano": "", "keyboard": "", "eguitar": "", "aguitar": "", "bass": "", "drums": "" },
             "widgets": []
           },
           {
@@ -1171,14 +1109,7 @@
             "name": "副歌3",
             "lead": "",
             "summary": "",
-            "notes": {
-              "piano": "",
-              "keyboard": "",
-              "eguitar": "",
-              "aguitar": "",
-              "bass": "",
-              "drums": ""
-            },
+            "notes": { "piano": "", "keyboard": "", "eguitar": "", "aguitar": "", "bass": "", "drums": "" },
             "widgets": []
           },
           {
@@ -1187,14 +1118,7 @@
             "name": "尾奏",
             "lead": "",
             "summary": "",
-            "notes": {
-              "piano": "",
-              "keyboard": "",
-              "eguitar": "",
-              "aguitar": "",
-              "bass": "",
-              "drums": ""
-            },
+            "notes": { "piano": "", "keyboard": "", "eguitar": "", "aguitar": "", "bass": "", "drums": "" },
             "widgets": []
           }
         ]
@@ -1205,6 +1129,7 @@
         title: '配得 / Worthy',
         subtitle: 'Elevation Worship（GOOD TV 翻唱版）',
         category: '敬拜',
+        originalKey: 'D',
         syncLyrics: [
           { time: 0,   chords: 'Bm    D     G     A',      lyric: '（前奏 Intro：1=D，BPM 67 慢板敬拜）' },
           { time: 24,  chords: 'D             Asus   A', lyric: '你背起我十架 使我因你' },
@@ -1214,102 +1139,25 @@
           { time: 56,  chords: 'D/F#   G         (Bm) A', lyric: '你的名配得 耶穌' },
           { time: 64,  chords: 'D/F#   Bm7    (D/A)',    lyric: '你配得讚美 你配得尊崇' },
           { time: 72,  chords: 'G         (Bm)   A',     lyric: '你的名配得 耶穌' },
-          { time: 80,  chords: 'D/F#   Bm        A',     lyric: '你配得讚美 你配得尊崇' },
-          { time: 92,  chords: 'D             Asus   A', lyric: '如今我不羞愧 我驚嘆於' },
-          { time: 100, chords: 'D/F#   G      D/A    A', lyric: '你無可否認的愛' },
-          { time: 108, chords: 'D             Asus   A', lyric: '你恩典不止息 我要歌唱' },
-          { time: 116, chords: 'D/F#   G      D/A    A', lyric: '你的良善直到永遠' },
-          { time: 124, chords: 'D/F#   G         (Bm) A', lyric: '你的名配得 耶穌' },
-          { time: 132, chords: 'D/F#   Bm7    (D/A)',    lyric: '你配得讚美 你配得尊崇' },
-          { time: 140, chords: 'G         (Bm)   A',     lyric: '你的名配得 耶穌' },
-          { time: 148, chords: 'D/F#   Bm        A',     lyric: '你配得讚美 你配得尊崇' },
-          { time: 160, chords: 'G   Em   Bm7   A   D/F#', lyric: '（間奏鋪底，情緒準備堆疊）' },
-          { time: 176, chords: 'G             Em',       lyric: '如今在諸天你被高舉' },
-          { time: 184, chords: 'Bm7           A   D/F#', lyric: '你榮耀充滿這地' },
-          { time: 192, chords: 'G             Em',       lyric: '你配得所有讚美' },
-          { time: 200, chords: 'Bm7           A   D/F#', lyric: '你超乎萬名之名' },
-          { time: 212, chords: 'D/F#   G         (Bm) A', lyric: '你的名配得 耶穌' },
-          { time: 220, chords: 'D/F#   Bm7    (D/A)',    lyric: '你配得讚美 你配得尊崇' },
-          { time: 228, chords: 'G         (Bm)   A',     lyric: '你的名配得 耶穌' },
-          { time: 236, chords: 'D/F#   Bm        A',     lyric: '你配得讚美 你配得尊崇（漸弱收尾）' }
+          { time: 80,  chords: 'D/F#   Bm        A',     lyric: '你配得讚美 你配得尊崇' }
         ],
         cues: [
           {
             id: 'worthy-cue-1', time: 0, name: '前奏 / Intro', lead: 'k1 ＋ k2 Pad',
             summary: '1=D、BPM 67，Bm - D - G - A 循環安靜鋪底。',
-            notes: {
-              piano: '溫柔彈奏 Bm - D - G - A 的長音與分解和弦。',
-              keyboard: '按住溫暖寬廣的 Warm Pad。',
-              eguitar: '這段先休息，或用體積踏板推入極輕的長音。',
-              aguitar: '輕柔撥弦或先休息。',
-              bass: '先休息，等副歌或第二段主歌再進。',
-              drums: '安靜準備，注意聽 67 BPM 慢拍。',
-            },
+            notes: { piano: '溫柔彈奏 Bm - D - G - A。', keyboard: '按住溫暖 Warm Pad。', eguitar: '休息或極輕長音。', aguitar: '輕柔撥弦或先休息。', bass: '先休息。', drums: '安靜準備。' },
             widgets: []
           },
           {
             id: 'worthy-cue-2', time: 24, name: '主歌 1', lead: '主唱 ＋ k1',
-            summary: '「你背起我十架，使我因你付的代價得自由」，安靜真誠。',
-            notes: {
-              piano: '乾淨彈穩和弦，注意 D/F#、D/A 低音銜接。',
-              keyboard: 'Pad 維持柔和底色，不要搶主唱。',
-              eguitar: '休息或點綴高音區殘響長音。',
-              aguitar: '輕柔刷弦帶出拍子。',
-              bass: '輕輕踩住根音長音或先休息。',
-              drums: '保持安靜，用鈸輕掃即可。',
-            },
+            summary: '「你背起我十架，使我因你付的代價得自由」。',
+            notes: { piano: '乾淨彈穩和弦。', keyboard: 'Pad 維持柔和底色。', eguitar: '高音區殘響長音。', aguitar: '輕柔刷弦。', bass: '根音長音。', drums: '用鈸輕掃即可。' },
             widgets: []
           },
           {
             id: 'worthy-cue-3', time: 56, name: '副歌 1', lead: '主唱 ＋ 全團微開',
-            summary: '「你的名配得，耶穌，你配得讚美」，慢慢打開空間感。',
-            notes: {
-              piano: '和弦厚度稍微加一點，穩穩托住主唱。',
-              keyboard: 'Pad 慢慢推亮一點點。',
-              eguitar: '用延音長音做出開闊感。',
-              aguitar: '穩穩刷扣維持寬廣動態。',
-              bass: '踩穩低音長音，跟著低音走。',
-              drums: '輕柔帶進基本節奏與大鼓。',
-            },
-            widgets: []
-          },
-          {
-            id: 'worthy-cue-4', time: 92, name: '主歌 2', lead: '主唱 ＋ 全團穩定推進',
-            summary: '「如今我不羞愧，我驚嘆於你無可否認的愛」。',
-            notes: {
-              piano: '穩定彈奏和弦與旋律過門。',
-              keyboard: '維持溫暖有厚度的 Pad。',
-              eguitar: '做柔和的句尾回應。',
-              aguitar: '保持穩定的八分刷弦。',
-              bass: '飽滿長音銜接每小節和弦。',
-              drums: '維持安靜穩定但有推進感。',
-            },
-            widgets: []
-          },
-          {
-            id: 'worthy-cue-5', time: 160, name: '橋段 / Bridge', lead: '全團慢慢堆疊',
-            summary: '「如今在諸天你被高舉，你榮耀充滿這地」，逐步推上高潮！',
-            notes: {
-              piano: '跟著情緒越彈越厚、加上高音八度。',
-              keyboard: '把最亮的 Shimmer Pad 推開。',
-              eguitar: '用飽滿的長延音主奏線條往上推。',
-              aguitar: '用力且穩定地刷弦。',
-              bass: '穩健推動八分低音跟著大鼓。',
-              drums: '用 Tom 鼓做出層次，一路堆疊進副歌！',
-            },
-            widgets: []
-          },
-          {
-            id: 'worthy-cue-6', time: 212, name: '副歌再現 / 尾奏', lead: '全團全開 → 漸弱收尾',
-            summary: '最後一次全力敬拜宣告「你配得讚美，你配得尊崇」，最後回到 D 調安靜收尾。',
-            notes: {
-              piano: '副歌全力支撐，最後一句放輕收尾。',
-              keyboard: '溫暖 Pad 留到最後淡出。',
-              eguitar: '飽滿長音後慢慢轉小淡出。',
-              aguitar: '跟著全團漸弱停止。',
-              bass: '停在主音長音自然消失。',
-              drums: '副歌後用鈸輕敲收尾。',
-            },
+            summary: '「你的名配得，耶穌，你配得讚美」。',
+            notes: { piano: '和弦厚度加一點。', keyboard: 'Pad 推亮一點點。', eguitar: '延音長音做出開闊感。', aguitar: '穩穩刷扣。', bass: '踩穩低音長音。', drums: '輕柔帶進基本節奏。' },
             widgets: []
           }
         ]
@@ -1320,90 +1168,27 @@
         title: '滿有能力 / I Am Strengthened in Him',
         subtitle: '讚美之泉 Stream of Praise',
         category: '讚美',
+        originalKey: 'C',
         syncLyrics: [
-          { time: 0,   chords: 'C',                         lyric: '（前奏 Intro：BPM 148，大能地、宣告地）' },
-          { time: 16,  chords: 'C          F',              lyric: '我的盼望 就在耶穌基督裡' },
-          { time: 24,  chords: 'G2             C',          lyric: '在祢裡面 滿有平安' },
-          { time: 32,  chords: 'C          F',              lyric: '生命泉源 就在耶穌基督裡' },
-          { time: 40,  chords: 'G2       G       C',        lyric: '有主在我 裡面活著' },
-          { time: 48,  chords: 'C            G/B',          lyric: '我宣告在我裡面的' },
-          { time: 52,  chords: 'F              C',          lyric: '比世上一切更有能力' },
-          { time: 56,  chords: 'F      C/E   D     G',      lyric: '我不屬這世界 我高舉耶穌的名' },
-          { time: 64,  chords: 'C            G/B',          lyric: '我宣告在我裡面有' },
-          { time: 68,  chords: 'F              C',          lyric: '活水湧流 滿有能力' },
-          { time: 72,  chords: 'F      C/E   Dm    G     C', lyric: '有耶穌在我裡面活著 我勇敢站立' },
-          { time: 80,  chords: 'F        C/E',              lyric: '有主在我裡面' },
-          { time: 84,  chords: 'Dm       G     C',          lyric: '沒有懼怕 能戰勝仇敵' },
-          { time: 88,  chords: 'F        C/E',              lyric: '有主在我裡面' },
-          { time: 92,  chords: 'D              F',          lyric: '沒有懼怕 還得勝有餘' },
-          { time: 100, chords: 'C            G/B',          lyric: '我宣告在我裡面的' },
-          { time: 104, chords: 'F              C',          lyric: '比世上一切更有能力' },
-          { time: 108, chords: 'F      C/E   Dm    G     C', lyric: '有耶穌在我裡面活著 我勇敢站立' }
+          { time: 0,  chords: 'C',                    lyric: '（前奏 Intro：BPM 148，大能地、宣告地）' },
+          { time: 16, chords: 'C          F',         lyric: '我的盼望 就在耶穌基督裡' },
+          { time: 24, chords: 'G2             C',     lyric: '在祢裡面 滿有平安' },
+          { time: 32, chords: 'C          F',         lyric: '生命泉源 就在耶穌基督裡' },
+          { time: 40, chords: 'G2       G       C',   lyric: '有主在我 裡面活著' },
+          { time: 48, chords: 'C            G/B',     lyric: '我宣告在我裡面的' },
+          { time: 52, chords: 'F              C',     lyric: '比世上一切更有能力' }
         ],
         cues: [
           {
             id: 'fos-cue-1', time: 0, name: '前奏 / Intro', lead: '爵士鼓 ＋ 電吉他',
-            summary: 'BPM 148，大能地、宣告地開場，帶出明亮快節奏。',
-            notes: {
-              piano: '彈明亮切分和弦。',
-              keyboard: '使用亮一點的 Synth/Brass 鋪底。',
-              eguitar: '彈輕快八度或主奏 Riff。',
-              aguitar: '穩定俐落的十六分刷弦。',
-              bass: '緊跟大鼓踩穩根音。',
-              drums: '數拍後直接帶進充滿朝氣的快節奏！',
-            },
-            widgets: []
-          },
-          {
-            id: 'fos-cue-2', time: 16, name: '主歌 / Verse', lead: '主唱 ＋ 木吉他 / k1',
-            summary: '節奏輕快穩定，把宣告的字句唱清楚。',
-            notes: {
-              piano: '彈乾淨的切分和弦。',
-              keyboard: '維持輕盈明亮的 Pad。',
-              eguitar: '適度留白或做短音點綴。',
-              aguitar: '保持穩定的刷弦律動。',
-              bass: '彈有彈性的八分根音。',
-              drums: '收斂一點但維持推進感。',
-            },
+            summary: 'BPM 148，大能地、宣告地開場。',
+            notes: { piano: '明亮切分和弦。', keyboard: '亮一點的 Synth/Brass。', eguitar: '輕快八度或主奏 Riff。', aguitar: '穩定十六分刷弦。', bass: '緊跟大鼓踩穩根音。', drums: '充滿朝氣的快節奏！' },
             widgets: []
           },
           {
             id: 'fos-cue-3', time: 48, name: '副歌 / Chorus', lead: '全團一起',
             summary: '全開宣告！「我宣告在我裡面的，比世上一切更有能力！」',
-            notes: {
-              piano: '厚實八度與重音和弦齊奏。',
-              keyboard: '把亮色 Synth / Pad 推滿。',
-              eguitar: '彈出有力的主奏旋律線。',
-              aguitar: '全力配合全團刷弦。',
-              bass: '跟著大鼓強力推進。',
-              drums: '打開 Hi-hat 與大鈸全開！',
-            },
-            widgets: []
-          },
-          {
-            id: 'fos-cue-4', time: 80, name: '橋段 / Bridge', lead: '主唱 ＋ 鼓組堆疊',
-            summary: '「有主在我裡面，沒有懼怕能戰勝仇敵！」一路推回副歌。',
-            notes: {
-              piano: '跟著節奏穩步向上堆疊和弦。',
-              keyboard: 'Pad 慢慢推亮製造張力。',
-              eguitar: '用長音或切分短句往上推。',
-              aguitar: '跟著情緒越刷越有力量。',
-              bass: '踩穩低音準備衝進最後副歌。',
-              drums: '用 Tom 鼓做出層次，結尾過門衝回副歌！',
-            },
-            widgets: []
-          },
-          {
-            id: 'fos-cue-5', time: 100, name: '副歌再現 / 尾奏', lead: '全團一起',
-            summary: '最後一次全力宣告「我勇敢站立」，俐落收尾。',
-            notes: {
-              piano: '最大動態和弦收在主音 C。',
-              keyboard: '最厚的亮音色收尾。',
-              eguitar: '飽滿延音收尾。',
-              aguitar: '跟著全團一起重音結束。',
-              bass: '停在主音 C 乾淨收尾。',
-              drums: '最後一下跟全團齊擊收尾！',
-            },
+            notes: { piano: '厚實八度與重音和弦。', keyboard: '亮色 Synth / Pad 推滿。', eguitar: '有力主奏旋律線。', aguitar: '全力刷弦。', bass: '強力推進。', drums: '打開 Hi-hat 與大鈸全開！' },
             widgets: []
           }
         ]
@@ -1414,117 +1199,19 @@
         title: '聖哉聖哉聖哉 / Holy, Holy, Holy',
         subtitle: '約書亞樂團 Joshua Band',
         category: '敬拜',
+        originalKey: 'C',
         syncLyrics: [
-          { time: 0,   chords: 'C    Am7   Em',                 lyric: '（前奏 Intro：C 調，莊嚴敬拜開場）' },
-          { time: 16,  chords: 'C    Am7   Em',                 lyric: '聖哉 聖哉 聖哉' },
-          { time: 20,  chords: 'Fmaj7      C',                  lyric: '全能大主宰' },
-          { time: 24,  chords: 'G/B        Am   G/B',           lyric: '清晨歡悅歌詠高' },
-          { time: 28,  chords: 'G/D  D7sus7 Gsus G',            lyric: '聲頌主聖恩' },
-          { time: 32,  chords: 'C    Am7   Em',                 lyric: '聖哉 聖哉 聖哉' },
-          { time: 36,  chords: 'Fmaj7      C',                  lyric: '恩慈永無更改' },
-          { time: 40,  chords: 'Am   C/G   F    C/E',           lyric: '榮耀與讚美' },
-          { time: 44,  chords: 'Dm11 Gsus  C    Am7  Em',       lyric: '歸三一真神' },
-          { time: 52,  chords: 'C    Am7   Em',                 lyric: '聖哉 聖哉 聖哉' },
-          { time: 56,  chords: 'Fmaj7      C',                  lyric: '群聖虔拜俯' },
-          { time: 60,  chords: 'G/B        Am   G/B',           lyric: '各以華麗金冠奉' },
-          { time: 64,  chords: 'G/D  D7sus7 Gsus G',            lyric: '呈寶座之前' },
-          { time: 68,  chords: 'C    Am7   Em',                 lyric: '聖哉 聖哉 聖哉' },
-          { time: 72,  chords: 'Fmaj7      C',                  lyric: '千萬天軍天使' },
-          { time: 76,  chords: 'Am   C/G   F    C/E',           lyric: '昔在而今在' },
-          { time: 80,  chords: 'Dm7  Gsus  C',                  lyric: '永在億萬年' },
-          { time: 88,  chords: 'Am        G',                   lyric: '你是主 你是主' },
-          { time: 92,  chords: 'F         C    Am   G    C',    lyric: '掌權直到永遠 你是' },
-          { time: 96,  chords: 'G         Am   F    G    C',    lyric: '主 全能真神 拯救我的君王' },
-          { time: 108, chords: 'C    Am7   Em',                 lyric: '聖哉 聖哉 聖哉' },
-          { time: 112, chords: 'Fmaj7      C',                  lyric: '人類墮落遠離' },
-          { time: 116, chords: 'G/B        Am   G/B',           lyric: '透過神兒子寶血贖' },
-          { time: 120, chords: 'G/D  D7sus7 Gsus G',            lyric: '回失喪生命' },
-          { time: 124, chords: 'C    Am7   Em',                 lyric: '聖哉 聖哉 聖哉' },
-          { time: 128, chords: 'Fmaj7      C',                  lyric: '正義真理公平' },
-          { time: 132, chords: 'Am   C/G   F    C/E',           lyric: '與憐憫合為一' },
-          { time: 136, chords: 'Dm7  Gsus  C',                  lyric: '愛永不止息' },
-          { time: 144, chords: 'C    Am    G',                  lyric: '你是主 你是主' },
-          { time: 148, chords: 'F         C    Am   G    C',    lyric: '掌權直到永遠 你是' },
-          { time: 152, chords: 'G         Am   F    G    C',    lyric: '主 全能真神 拯救我的君王' },
-          { time: 164, chords: 'C    Am7   Em',                 lyric: '（尾奏 Outro：C - Am7 - Em 漸弱收尾）' }
+          { time: 0,  chords: 'C    Am7   Em',        lyric: '（前奏 Intro：C 調，莊嚴敬拜開場）' },
+          { time: 16, chords: 'C    Am7   Em',        lyric: '聖哉 聖哉 聖哉' },
+          { time: 20, chords: 'Fmaj7      C',         lyric: '全能大主宰' },
+          { time: 24, chords: 'G/B        Am   G/B',  lyric: '清晨歡悅歌詠高' },
+          { time: 28, chords: 'G/D  D7sus7 Gsus G',   lyric: '聲頌主聖恩' }
         ],
         cues: [
           {
             id: 'hhh-cue-1', time: 0, name: '前奏 / Intro', lead: 'k1 ＋ k2 Pad',
-            summary: 'C - Am7 - Em 循環鋪底，莊嚴安靜地帶入敬拜氛圍。',
-            notes: {
-              piano: '乾淨溫柔地彈奏 C - Am7 - Em 分解和弦。',
-              keyboard: '溫暖長音 Pad 鋪底。',
-              eguitar: '這段先休息或只留極輕的 Ambient 長音。',
-              aguitar: '輕輕撥弦或先休息。',
-              bass: '先休息，等主歌或副歌再進。',
-              drums: '安靜準備，聽拍子即可。',
-            },
-            widgets: []
-          },
-          {
-            id: 'hhh-cue-2', time: 16, name: '主歌 1', lead: '主唱 ＋ k1',
-            summary: '「聖哉聖哉聖哉，全能大主宰」，單純乾淨、把空間留給歌詞。',
-            notes: {
-              piano: '穩穩彈奏和弦，注意 G/B、G/D 低音進行。',
-              keyboard: '維持溫暖的 Pad 底色。',
-              eguitar: '休息或點綴極輕的高音長音。',
-              aguitar: '輕柔刷弦或分解和弦。',
-              bass: '輕輕踩住根音長音。',
-              drums: '輕打鼓邊或維持安靜。',
-            },
-            widgets: []
-          },
-          {
-            id: 'hhh-cue-3', time: 52, name: '主歌 2', lead: '主唱 ＋ 木吉他 / k1',
-            summary: '「群聖虔拜俯，各以華麗金冠奉呈寶座之前」，動態微微打開。',
-            notes: {
-              piano: '和弦力度稍加一點點，穩定推動。',
-              keyboard: 'Pad 稍微推亮一點。',
-              eguitar: '用殘響長音輕輕墊在背景。',
-              aguitar: '穩穩刷出拍子顆粒。',
-              bass: '長音銜接順暢，跟著低音走。',
-              drums: '可用鈸輕輕鋪陳或小聲帶進節奏。',
-            },
-            widgets: []
-          },
-          {
-            id: 'hhh-cue-4', time: 88, name: '副歌 / 你是主', lead: '全團一起',
-            summary: '「你是主，你是主，掌權直到永遠！」情緒展開、莊嚴宣告。',
-            notes: {
-              piano: '彈厚實和弦與八度。',
-              keyboard: '推開較亮的 Pad 撐起空間。',
-              eguitar: '彈出飽滿的長音旋律線。',
-              aguitar: '用力且穩定地刷弦。',
-              bass: '穩健推進低音線。',
-              drums: '打開節奏撐起副歌氣勢。',
-            },
-            widgets: []
-          },
-          {
-            id: 'hhh-cue-5', time: 108, name: '主歌 3', lead: '主唱 ＋ 全團收放',
-            summary: '「人類墮落遠離，透過神兒子寶血贖回失喪生命」，情感最深的一段。',
-            notes: {
-              piano: '跟著歌詞情緒自然起伏。',
-              keyboard: '維持寬廣溫暖的 Pad。',
-              eguitar: '長音回應主唱句尾。',
-              aguitar: '穩定刷弦支撐動態。',
-              bass: '飽滿但不過度搶戲。',
-              drums: '適度收斂再於「愛永不止息」前推回副歌。',
-            },
-            widgets: []
-          },
-          {
-            id: 'hhh-cue-6', time: 144, name: '副歌再現 / 尾奏', lead: '全團一起 → 漸弱收尾',
-            summary: '最後一次「你是主」後進入 C - Am7 - Em 循環漸弱收尾。',
-            notes: {
-              piano: '副歌全力支撐，尾奏回到高音區輕彈收尾。',
-              keyboard: '溫暖 Pad 留到最後淡出。',
-              eguitar: '尾奏長音慢慢轉小。',
-              aguitar: '跟著全團漸弱停止。',
-              bass: '停在主音 C 長音自然消失。',
-              drums: '輕敲鈸收尾。',
-            },
+            summary: 'C - Am7 - Em 循環鋪底，莊嚴安靜開場。',
+            notes: { piano: '溫柔分解和弦。', keyboard: '溫暖長音 Pad。', eguitar: '休息或極輕長音。', aguitar: '輕輕撥弦或先休息。', bass: '先休息。', drums: '安靜準備。' },
             widgets: []
           }
         ]
@@ -1532,14 +1219,33 @@
     ];
 
     // =========================================================
-    // 2. 狀態管理
+    // 2. 狀態管理與移調（Transpose）
     // =========================================================
     let library = loadLibrary();
-    let currentView = 'library'; // 'library' | 'stage'
+    let currentView = 'library';
     let activeSongId = library[0]?.id || null;
     let selectedCategory = '全部';
     let searchQuery = '';
     let isAdminMode = false;
+    let transposeSteps = 0; // -6 ~ +6 半音
+
+    // 一次性自動將《仰望神兒子》舊的 A 調 (D / A / E) 和弦轉為 C 調 (F / C / G)，不動音檔與段落小卡
+    const MIGRATION_KEY = 'band_sync_look_to_the_son_a_to_c_v1';
+    function autoMigrateLookToTheSonToC(songs) {
+      if (!Array.isArray(songs)) return false;
+      const target = songs.find(s => s.id === 'song-look-to-the-son' || (s.title || '').includes('仰望神兒子'));
+      if (!target || !Array.isArray(target.syncLyrics) || !target.syncLyrics.length) return false;
+      const allChords = target.syncLyrics.map(r => r.chords || '').join(' ');
+      const looksLikeOldAKey = /\bD\b/.test(allChords) && /\bA\b/.test(allChords) && /\bE\b/.test(allChords) && !/\bF\b/.test(allChords);
+      if (!looksLikeOldAKey) return false;
+      target.originalKey = 'C';
+      target.syncLyrics = target.syncLyrics.map(row => ({
+        ...row,
+        chords: transposeChordLine(row.chords || '', 3)
+      }));
+      return true;
+    }
+
     const isAdminUnlocked =
       new URLSearchParams(window.location.search).get('admin') === '1' ||
       window.location.href.includes('admin=1');
@@ -1547,7 +1253,6 @@
       document.body.classList.add('admin-unlocked');
     }
 
-    // 隱藏手勢：連點左上角標題 5 下即可解鎖「管理員編輯」按鈕（相容 Google Sites / iframe）
     let unlockTapCount = 0;
     let unlockTapTimer = null;
     function handleTitleUnlockTap() {
@@ -1570,11 +1275,78 @@
     let syncTimer = null;
     const audioInstances = {};
 
-    // 錄音與檔案暫存
     let mediaRecorder = null;
     let recordedChunks = [];
     let recordingTimer = null;
     let recordingSeconds = 0;
+
+    // 移調運算
+    const CHROMATIC_SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    const CHROMATIC_FLAT  = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+    const KEY_OPTIONS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+
+    function getKeyIndex(key) {
+      let idx = CHROMATIC_SHARP.indexOf(key);
+      if (idx === -1) idx = CHROMATIC_FLAT.indexOf(key);
+      return idx;
+    }
+
+    function detectOriginalKey(song) {
+      if (song?.originalKey && getKeyIndex(song.originalKey) !== -1) return song.originalKey;
+      const lines = song?.syncLyrics || [];
+      for (const l of lines) {
+        const m = (l.chords || '').match(/\b([A-G][#b]?)/);
+        if (m) return m[1];
+      }
+      return 'C';
+    }
+
+    function populateKeySelect(song) {
+      const sel = document.getElementById('transposeKeySelect');
+      if (!sel) return;
+      const origKey = detectOriginalKey(song);
+      const origIdx = getKeyIndex(origKey);
+      sel.innerHTML = KEY_OPTIONS.map((k, idx) => {
+        let diff = idx - origIdx;
+        if (diff > 6) diff -= 12;
+        if (diff < -6) diff += 12;
+        const label = idx === origIdx ? `${k} (原調)` : k;
+        return `<option value="${diff}" ${diff === transposeSteps ? 'selected' : ''}>${label}</option>`;
+      }).join('');
+    }
+
+    function transposeNote(note, semitones) {
+      let idx = getKeyIndex(note);
+      if (idx === -1) return note;
+      const newIdx = (idx + semitones + 120) % 12;
+      return semitones < 0 ? CHROMATIC_FLAT[newIdx] : CHROMATIC_SHARP[newIdx];
+    }
+
+    function transposeChordLine(line, semitones) {
+      if (!line || semitones === 0) return line || '';
+      return line.replace(/\b([A-G][#b]?)(?=(?:m|maj|min|sus|dim|aug|add|M)?[0-9]*(?:\/[A-G][#b]?)?(?:[^A-Za-z]|$))/g, (match) => {
+        return transposeNote(match, semitones);
+      });
+    }
+
+    function applyPitchToAudio(audioEl) {
+      if (!audioEl) return;
+      const rate = Math.pow(2, transposeSteps / 12);
+      if ('preservesPitch' in audioEl) audioEl.preservesPitch = false;
+      if ('mozPreservesPitch' in audioEl) audioEl.mozPreservesPitch = false;
+      if ('webkitPreservesPitch' in audioEl) audioEl.webkitPreservesPitch = false;
+      try { audioEl.playbackRate = rate; } catch (e) {}
+    }
+
+    function updateTransposeUI() {
+      const song = getActiveSong();
+      populateKeySelect(song);
+      Object.values(audioInstances).forEach(applyPitchToAudio);
+      if (currentView === 'stage') {
+        renderSyncLyrics();
+        renderTimeline();
+      }
+    }
 
     function loadLibrary() {
       try {
@@ -1583,9 +1355,7 @@
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed) && parsed.length > 0) return parsed;
         }
-      } catch (e) {
-        console.warn('讀取詩歌庫失敗，使用預設資料', e);
-      }
+      } catch (e) {}
       return JSON.parse(JSON.stringify(DEFAULT_SONGS));
     }
 
@@ -1600,12 +1370,13 @@
       }
     }
 
-    // 接收雲端即時更新，自動重新渲染畫面
     window.__applyRemoteLibrary = function (remoteSongs) {
       library = remoteSongs;
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(library));
-      } catch (e) {}
+      if (autoMigrateLookToTheSonToC(library)) {
+        saveLibrary();
+        try { localStorage.setItem(MIGRATION_KEY, '1'); } catch (e) {}
+      }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(library)); } catch (e) {}
       if (currentView === 'library') {
         renderSongGrid();
       } else {
@@ -1621,9 +1392,7 @@
 
     window.__applyRemoteInstruments = function (remoteInst) {
       INSTRUMENTS = remoteInst;
-      try {
-        localStorage.setItem(INSTRUMENTS_STORAGE_KEY, JSON.stringify(INSTRUMENTS));
-      } catch (e) {}
+      try { localStorage.setItem(INSTRUMENTS_STORAGE_KEY, JSON.stringify(INSTRUMENTS)); } catch (e) {}
       if (!INSTRUMENTS.some(i => i.key === selectedInstrument)) selectedInstrument = 'all';
       if (currentView === 'stage') {
         renderInstrumentFilters();
@@ -1632,15 +1401,11 @@
     };
 
     window.__pushLocalLibraryToCloud = function () {
-      if (typeof window.__saveLibraryToCloud === 'function') {
-        window.__saveLibraryToCloud(library);
-      }
+      if (typeof window.__saveLibraryToCloud === 'function') window.__saveLibraryToCloud(library);
     };
 
     window.__pushLocalInstrumentsToCloud = function () {
-      if (typeof window.__saveInstrumentsToCloud === 'function') {
-        window.__saveInstrumentsToCloud(INSTRUMENTS);
-      }
+      if (typeof window.__saveInstrumentsToCloud === 'function') window.__saveInstrumentsToCloud(INSTRUMENTS);
     };
 
     function getActiveSong() {
@@ -1705,8 +1470,9 @@
         : 'ph-fill ph-check-circle text-amber-400 text-xl';
       toast.classList.remove('opacity-0', 'translate-y-2');
       clearTimeout(toast._t);
-      toast._t = setTimeout(() => toast.classList.add('opacity-0', 'translate-y-2'), 2400);
+      toast._t = setTimeout(() => toast.classList.add('opacity-0', 'translate-y-2'), 2600);
     }
+    window.showToast = showToast;
 
     // =========================================================
     // 4. 視圖切換與管理員模式
@@ -1715,13 +1481,12 @@
       isAdminMode = !isAdminMode;
       document.body.classList.toggle('admin-mode', isAdminMode);
 
-      const activeClass = 'flex items-center gap-2 px-4 py-2.5 rounded-2xl border border-amber-400 bg-amber-500 text-slate-950 text-sm font-black transition-all shrink-0';
-      const normalClass = 'flex items-center gap-2 px-4 py-2.5 rounded-2xl border border-stage-border bg-stage-surface hover:bg-slate-800 text-slate-300 hover:text-white text-sm font-bold transition-all shrink-0';
-
       const libBtn = document.getElementById('libAdminToggleBtn');
       const libIcon = document.getElementById('libAdminIcon');
       const libText = document.getElementById('libAdminText');
-      libBtn.className = isAdminMode ? 'admin-entry ' + activeClass : 'admin-entry ' + normalClass;
+      libBtn.className = isAdminMode
+        ? 'admin-entry flex items-center gap-2 px-4 py-2.5 rounded-2xl border border-amber-400 bg-amber-500 text-slate-950 text-sm font-black transition-all shrink-0'
+        : 'admin-entry flex items-center gap-2 px-4 py-2.5 rounded-2xl border border-stage-border bg-stage-surface hover:bg-slate-800 text-slate-300 hover:text-white text-sm font-bold transition-all shrink-0';
       libIcon.className = isAdminMode ? 'ph-bold ph-lock-simple-open text-lg' : 'ph ph-lock-simple text-lg';
       libText.textContent = isAdminMode ? '結束編輯' : '管理員編輯';
 
@@ -1742,6 +1507,9 @@
       activeSongId = songId;
       const song = getActiveSong();
       if (!song) return;
+
+      transposeSteps = 0;
+      populateKeySelect(song);
 
       currentView = 'stage';
       document.getElementById('libraryView').classList.add('hidden');
@@ -1790,7 +1558,7 @@
     }
 
     // =========================================================
-    // 5. 視圖一：詩歌庫渲染（3 顆分類按鈕 + 搜尋）
+    // 5. 視圖一：詩歌庫渲染
     // =========================================================
     function renderCategoryFilters() {
       const bar = document.getElementById('categoryFilterBar');
@@ -1799,15 +1567,7 @@
         const cls = active
           ? 'bg-amber-500 text-slate-950 border-amber-300 font-black shadow-lg shadow-amber-500/25'
           : 'bg-stage-surface text-slate-200 border-stage-border hover:border-slate-400 hover:bg-slate-800 font-bold';
-        return `
-          <button
-            type="button"
-            data-cat="${cat}"
-            class="cat-btn px-7 py-3 rounded-2xl border-2 text-base sm:text-lg transition-all ${cls}"
-          >
-            ${cat}
-          </button>
-        `;
+        return `<button type="button" data-cat="${cat}" class="cat-btn px-7 py-3 rounded-2xl border-2 text-base sm:text-lg transition-all ${cls}">${cat}</button>`;
       }).join('');
 
       bar.querySelectorAll('.cat-btn').forEach(btn => {
@@ -1860,33 +1620,22 @@
           ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
           : 'bg-sky-500/20 text-sky-300 border-sky-500/40';
         return `
-          <article
-            data-song-id="${song.id}"
-            class="song-card rounded-3xl bg-stage-card border-2 border-stage-border p-5 sm:p-6 flex flex-col justify-between gap-4 cursor-pointer"
-          >
+          <article data-song-id="${song.id}" class="song-card rounded-3xl bg-stage-card border-2 border-stage-border p-5 sm:p-6 flex flex-col justify-between gap-4 cursor-pointer">
             <div>
               <div class="flex items-center justify-between gap-2 mb-3">
-                <span class="px-3 py-1 rounded-xl border text-xs sm:text-sm font-bold ${catColor}">
-                  ${escapeHtml(song.category || '敬拜')}
-                </span>
+                <span class="px-3 py-1 rounded-xl border text-xs sm:text-sm font-bold ${catColor}">${escapeHtml(song.category || '敬拜')}</span>
                 <span class="font-mono text-xs text-slate-400">${cueCount} 個段落</span>
               </div>
               <h2 class="text-xl sm:text-2xl font-black text-white leading-snug mb-1.5">${escapeHtml(song.title)}</h2>
               <p class="text-sm text-slate-400">${escapeHtml(song.subtitle || '')}</p>
             </div>
-
             <div class="flex items-center justify-between gap-2 pt-3 border-t border-stage-border/70">
               <span class="inline-flex items-center gap-1.5 text-amber-400 font-bold text-sm sm:text-base">
                 <i class="ph-fill ph-play-circle text-2xl"></i> 進入排練
               </span>
-
               <div class="admin-only flex items-center gap-1.5">
-                <button type="button" data-edit-song="${song.id}" class="edit-song-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-100">
-                  編輯
-                </button>
-                <button type="button" data-del-song="${song.id}" class="del-song-btn px-3 py-1.5 rounded-xl bg-red-950/70 hover:bg-red-900 text-xs font-bold text-red-200">
-                  刪除
-                </button>
+                <button type="button" data-edit-song="${song.id}" class="edit-song-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-100">編輯</button>
+                <button type="button" data-del-song="${song.id}" class="del-song-btn px-3 py-1.5 rounded-xl bg-red-950/70 hover:bg-red-900 text-xs font-bold text-red-200">刪除</button>
               </div>
             </div>
           </article>
@@ -1894,26 +1643,19 @@
       }).join('') + addCardHtml;
 
       document.getElementById('addSongGridCardBtn')?.addEventListener('click', () => openSongModal(null));
-
       grid.querySelectorAll('.song-card').forEach(card => {
         card.addEventListener('click', (e) => {
           if (e.target.closest('.admin-only')) return;
           openStageView(card.dataset.songId);
         });
       });
-
       grid.querySelectorAll('.edit-song-btn').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          openSongModal(btn.dataset.editSong);
-        });
+        btn.addEventListener('click', (e) => { e.stopPropagation(); openSongModal(btn.dataset.editSong); });
       });
-
       grid.querySelectorAll('.del-song-btn').forEach(btn => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
-          const id = btn.dataset.delSong;
-          library = library.filter(s => s.id !== id);
+          library = library.filter(s => s.id !== btn.dataset.delSong);
           saveLibrary();
           renderSongGrid();
           showToast('已刪除詩歌');
@@ -1935,6 +1677,7 @@
       document.getElementById('editSongTitle').value = existing ? (existing.title || '') : '';
       document.getElementById('editSongSubtitle').value = existing ? (existing.subtitle || '') : '';
       document.getElementById('editSongCategory').value = existing?.category === '讚美' ? '讚美' : '敬拜';
+      document.getElementById('editSongKey').value = existing ? detectOriginalKey(existing) : 'C';
       document.getElementById('editSongVideoId').value = existing ? (existing.videoId || '') : '';
       songModal.classList.remove('hidden');
       songModal.classList.add('flex');
@@ -1954,6 +1697,7 @@
       const title = document.getElementById('editSongTitle').value.trim();
       const subtitle = document.getElementById('editSongSubtitle').value.trim();
       const category = document.getElementById('editSongCategory').value;
+      const originalKey = document.getElementById('editSongKey').value;
 
       if (id) {
         const s = library.find(item => item.id === id);
@@ -1961,16 +1705,19 @@
           s.title = title;
           s.subtitle = subtitle;
           s.category = category;
+          s.originalKey = originalKey;
           s.videoId = vid;
+          if (currentView === 'stage' && activeSongId === id) {
+            document.getElementById('songTitleDisplay').textContent = s.title;
+            document.getElementById('songSubtitleDisplay').textContent = s.subtitle || '';
+            transposeSteps = 0;
+            updateTransposeUI();
+          }
         }
         showToast('已更新詩歌');
       } else {
         library.push({
-          id: `song-${Date.now()}`,
-          title,
-          subtitle,
-          category,
-          videoId: vid,
+          id: `song-${Date.now()}`, title, subtitle, category, originalKey, videoId: vid,
           syncLyrics: [{ time: 0, chords: '', lyric: '（請進入歌曲後編輯每秒歌詞與和弦）' }],
           cues: []
         });
@@ -1982,7 +1729,7 @@
     });
 
     // =========================================================
-    // 6. YouTube 播放器與時間同步（含手機／Google Sites 自動備援）
+    // 6. YouTube 播放器與時間同步
     // =========================================================
     function renderFallbackYouTubeIframe(videoId) {
       const box = document.querySelector('#videoPanel .yt-safari-box');
@@ -2007,12 +1754,7 @@
         height: '100%',
         host: 'https://www.youtube-nocookie.com',
         videoId: videoId || 'vMQj8rrqEtc',
-        playerVars: {
-          rel: 0,
-          modestbranding: 1,
-          playsinline: 1,
-          enablejsapi: 1
-        },
+        playerVars: { rel: 0, modestbranding: 1, playsinline: 1, enablejsapi: 1 },
         events: {
           onReady: (e) => {
             try {
@@ -2029,16 +1771,12 @@
             isPlayerReady = true;
             startSyncLoop();
           },
-          onError: () => {
-            renderFallbackYouTubeIframe(videoId);
-          },
+          onError: () => renderFallbackYouTubeIframe(videoId),
           onStateChange: (e) => {
             const dot = document.getElementById('liveDot');
-            if (e.data === YT.PlayerState.PLAYING) {
-              dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
-            } else {
-              dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
-            }
+            dot.className = e.data === YT.PlayerState.PLAYING
+              ? 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse'
+              : 'w-2.5 h-2.5 rounded-full bg-amber-500';
           }
         }
       });
@@ -2060,10 +1798,7 @@
         document.getElementById('currentTimeDisplay').textContent = formatTime(cur);
         document.getElementById('lyricsCurrentTimeBadge').textContent = formatTime(cur);
         if (dur > 0) document.getElementById('durationDisplay').textContent = formatTime(dur);
-
-        if (document.getElementById('autoSyncToggle').checked) {
-          syncByTime(cur);
-        }
+        if (document.getElementById('autoSyncToggle').checked) syncByTime(cur);
       }, 400);
     }
 
@@ -2108,7 +1843,7 @@
     }
 
     // =========================================================
-    // 7. 視圖二：渲染樂器篩選、動態歌詞、橫向段落小卡
+    // 7. 視圖二：樂器篩選、動態歌詞、橫向段落小卡
     // =========================================================
     function renderInstrumentFilters() {
       const bar = document.getElementById('instrumentFilterBar');
@@ -2194,7 +1929,7 @@
       stage.innerHTML = lines.map((item, idx) => `
         <div data-lyric-idx="${idx}" data-seek-time="${item.time}">
           <div class="inline-block text-left max-w-full">
-            <span data-lyric-chord>${escapeHtml(item.chords || ' ')}</span>
+            <span data-lyric-chord>${escapeHtml(transposeChordLine(item.chords, transposeSteps) || ' ')}</span>
             <span data-lyric-text>${escapeHtml(item.lyric || ' ')}</span>
           </div>
         </div>
@@ -2213,10 +1948,11 @@
     }
 
     function renderWidgetHtml(cueId, w) {
-      const instList = Array.isArray(w.instrument)
-        ? w.instrument
-        : (w.instrument ? [w.instrument] : ['all']);
-      const isHighlighted = selectedInstrument !== 'all' && instList.includes(selectedInstrument);
+      const instArr = Array.isArray(w.instrument) ? w.instrument : (w.instrument ? [w.instrument] : ['all']);
+      const isAll = instArr.includes('all');
+      if (selectedInstrument !== 'all' && !isAll && !instArr.includes(selectedInstrument)) return '';
+
+      const isHighlighted = selectedInstrument !== 'all' && instArr.includes(selectedInstrument);
       const highlightCls = isHighlighted ? 'ring-2 ring-amber-400 bg-amber-500/15' : '';
 
       const adminBtns = `
@@ -2230,7 +1966,7 @@
         return `
           <div class="widget-stop-prop rounded-xl bg-amber-500/12 border border-amber-400/50 px-3 py-2 flex items-start justify-between gap-2 ${highlightCls}">
             <div class="min-w-0">
-              <div class="flex items-center gap-1.5 mb-0.5"><span class="text-xs font-bold text-amber-300">${escapeHtml(w.title || '提醒')}</span></div>
+              <div class="text-xs font-bold text-amber-300 mb-0.5">${escapeHtml(w.title || '提醒')}</div>
               <div class="text-xs sm:text-sm font-bold text-amber-50 leading-snug">${escapeHtml(w.content)}</div>
             </div>
             ${adminBtns}
@@ -2242,8 +1978,8 @@
         return `
           <div class="widget-stop-prop rounded-xl bg-sky-950/40 border border-sky-500/40 px-3 py-2 flex items-center justify-between gap-2 ${highlightCls}">
             <div class="min-w-0">
-              <div class="flex items-center gap-1.5 mb-0.5"><span class="text-xs font-bold text-sky-400">${escapeHtml(w.title || '和弦備註')}</span></div>
-              <div class="font-mono text-xs sm:text-sm font-bold text-sky-200">${escapeHtml(w.content)}</div>
+              <div class="text-xs font-bold text-sky-400 mb-0.5">${escapeHtml(w.title || '和弦備註')}</div>
+              <div class="font-mono text-xs sm:text-sm font-bold text-sky-200">${escapeHtml(transposeChordLine(w.content, transposeSteps))}</div>
             </div>
             ${adminBtns}
           </div>
@@ -2254,7 +1990,7 @@
         return `
           <div class="widget-stop-prop rounded-xl bg-stage-surface border border-emerald-500/40 p-2.5 flex flex-col gap-1.5 ${highlightCls}">
             <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5 min-w-0"><span class="text-xs font-bold text-emerald-200 truncate">${escapeHtml(w.title || '示範音檔')}</span></div>
+              <span class="text-xs font-bold text-emerald-200 truncate">${escapeHtml(w.title || '示範音檔')}</span>
               ${adminBtns}
             </div>
             <div class="flex items-center gap-2">
@@ -2276,7 +2012,7 @@
                 ${w.src ? `<img src="${escapeHtml(w.src)}" class="w-full h-full object-cover" />` : `<i class="ph ph-image text-lg text-slate-500"></i>`}
               </div>
               <div class="min-w-0">
-                <div class="flex items-center gap-1"><span class="text-xs font-bold text-violet-200 truncate">${escapeHtml(w.title || '樂譜')}</span></div>
+                <div class="text-xs font-bold text-violet-200 truncate">${escapeHtml(w.title || '樂譜')}</div>
                 <div class="text-[10px] text-slate-400">點一下放大檢視</div>
               </div>
             </button>
@@ -2306,13 +2042,7 @@
       list.innerHTML = song.cues.map(cue => {
         const isActive = cue.id === activeCueId;
         const notes = cue.notes || {};
-        const widgets = (cue.widgets || []).filter(w => {
-          const instList = Array.isArray(w.instrument)
-            ? w.instrument
-            : (w.instrument ? [w.instrument] : ['all']);
-          if (selectedInstrument === 'all') return true;
-          return instList.includes('all') || instList.includes(selectedInstrument);
-        });
+        const widgets = cue.widgets || [];
 
         const notesHtml = selectedInstrument === 'all'
           ? `
@@ -2332,6 +2062,8 @@
             </div>
           `;
 
+        const widgetsHtml = widgets.map(w => renderWidgetHtml(cue.id, w)).filter(Boolean).join('');
+
         return `
           <article
             id="card-${cue.id}"
@@ -2350,15 +2082,10 @@
               </div>
             </div>
 
-            <div class="text-xs sm:text-sm font-bold text-emerald-300 mb-1 shrink-0">
-              <i class="ph-bold ph-megaphone mr-1"></i>${escapeHtml(cue.lead || '—')}
-            </div>
-
+            ${cue.lead ? `<div class="text-xs sm:text-sm font-bold text-emerald-300 mb-1 shrink-0"><i class="ph-bold ph-megaphone mr-1"></i>${escapeHtml(cue.lead)}</div>` : ''}
             ${cue.summary ? `<p class="text-xs text-slate-300 leading-relaxed shrink-0">${escapeHtml(cue.summary)}</p>` : ''}
-
             ${notesHtml}
-
-            ${widgets.length ? `<div class="mt-2.5 flex flex-col gap-2">${widgets.map(w => renderWidgetHtml(cue.id, w)).join('')}</div>` : ''}
+            ${widgetsHtml ? `<div class="mt-2.5 flex flex-col gap-2">${widgetsHtml}</div>` : ''}
 
             <div class="admin-only mt-2.5 pt-2 border-t border-stage-border/70">
               <button type="button" data-add-widget="${cue.id}" class="add-widget-btn w-full py-2 rounded-xl border border-dashed border-amber-500/50 hover:border-amber-400 text-amber-300 text-xs font-bold">
@@ -2405,21 +2132,24 @@
       list.querySelectorAll('.dup-cue-btn').forEach(btn => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
-          const sourceCue = song.cues.find(c => c.id === btn.dataset.dupCue);
-          if (!sourceCue) return;
+          const src = song.cues.find(c => c.id === btn.dataset.dupCue);
+          if (!src) return;
           const curSec = (isPlayerReady && player && typeof player.getCurrentTime === 'function')
-            ? Math.floor(player.getCurrentTime()) : (sourceCue.time + 15);
-          const clonedCue = JSON.parse(JSON.stringify(sourceCue));
-          clonedCue.id = `cue-${Date.now()}`;
-          clonedCue.time = curSec;
-          clonedCue.name = `${sourceCue.name} (複製)`;
-          clonedCue.widgets = (clonedCue.widgets || []).map((w, i) => ({ ...w, id: `w-${Date.now()}-${i}` }));
-          song.cues.push(clonedCue);
-          activeCueId = clonedCue.id;
+            ? Math.floor(player.getCurrentTime()) : src.time;
+          const clone = {
+            id: `cue-${Date.now()}`,
+            time: curSec,
+            name: `${src.name} (複製)`,
+            lead: src.lead || '',
+            summary: src.summary || '',
+            notes: JSON.parse(JSON.stringify(src.notes || {})),
+            widgets: JSON.parse(JSON.stringify(src.widgets || [])).map((w, i) => ({ ...w, id: `w-${Date.now()}-${i}` }))
+          };
+          song.cues.push(clone);
+          activeCueId = clone.id;
           saveLibrary();
           renderTimeline();
-          updateActiveCueCard(true);
-          openCueModal(clonedCue.id);
+          openCueModal(clone.id);
           showToast('已複製段落，請修改時間與名稱');
         });
       });
@@ -2479,6 +2209,7 @@
 
           if (!audioInstances[id]) {
             const audio = new Audio(src);
+            applyPitchToAudio(audio);
             audioInstances[id] = audio;
             const slider = list.querySelector(`[data-audio-slider="${id}"]`);
             const curEl = list.querySelector(`[data-audio-cur="${id}"]`);
@@ -2496,6 +2227,8 @@
                 if (audio.duration) audio.currentTime = (slider.value / 100) * audio.duration;
               });
             }
+          } else {
+            applyPitchToAudio(audioInstances[id]);
           }
 
           const currentAudio = audioInstances[id];
@@ -2519,7 +2252,7 @@
     }
 
     // =========================================================
-    // 8. 段落 Modal、歌詞與和弦 Modal、小工具 Modal（含錄音）
+    // 8. 段落 Modal、歌詞與積木箱 Modal、小工具 Modal
     // =========================================================
     const cueModal = document.getElementById('cueModal');
     function openCueModal(cueId = null) {
@@ -2577,17 +2310,14 @@
       };
 
       if (existing) Object.assign(existing, data);
-      else {
-        song.cues.push(data);
-        activeCueId = data.id;
-      }
+      else { song.cues.push(data); activeCueId = data.id; }
       saveLibrary();
       renderTimeline();
       closeCueModal();
       showToast(existing ? '已更新段落' : '已新增段落');
     });
 
-    // 編輯每秒歌詞與和弦 Modal
+    // 歌詞與積木箱 Modal
     const lyricsModal = document.getElementById('lyricsModal');
     let tempLyricsRows = [];
     let lyricBlocks = [];
@@ -2600,22 +2330,14 @@
         return;
       }
       list.innerHTML = lyricBlocks.map((b, idx) => `
-        <div
-          draggable="true"
-          data-block-idx="${idx}"
-          class="lyric-block-item group rounded-xl bg-stage-surface hover:bg-slate-800/90 border border-stage-border hover:border-emerald-400/70 p-2.5 flex items-center justify-between gap-2 cursor-grab active:cursor-grabbing transition-all"
-        >
+        <div draggable="true" data-block-idx="${idx}" class="lyric-block-item group rounded-xl bg-stage-surface hover:bg-slate-800/90 border border-stage-border hover:border-emerald-400/70 p-2.5 flex items-center justify-between gap-2 cursor-grab active:cursor-grabbing transition-all">
           <div class="min-w-0 flex-1">
             ${b.chords ? `<div class="font-mono text-[11px] font-bold text-amber-300 truncate whitespace-pre">${escapeHtml(b.chords)}</div>` : ''}
             <div class="font-mono text-xs text-white truncate whitespace-pre">${escapeHtml(b.lyric || '（空白歌詞）')}</div>
           </div>
           <div class="flex items-center gap-1 shrink-0">
-            <button type="button" data-block-insert="${idx}" class="px-2 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500 text-emerald-300 hover:text-slate-950 font-bold text-[11px] transition-colors" title="抓目前播放秒數並加入右側">
-              ＋抓秒
-            </button>
-            <button type="button" data-block-del="${idx}" class="p-1 rounded-lg text-slate-400 hover:text-red-300 hover:bg-red-950/60 transition-colors" title="刪除積木">
-              <i class="ph ph-trash text-xs"></i>
-            </button>
+            <button type="button" data-block-insert="${idx}" class="px-2 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500 text-emerald-300 hover:text-slate-950 font-bold text-[11px] transition-colors" title="抓目前播放秒數並加入右側">＋抓秒</button>
+            <button type="button" data-block-del="${idx}" class="p-1 rounded-lg text-slate-400 hover:text-red-300 hover:bg-red-950/60 transition-colors" title="刪除積木"><i class="ph ph-trash text-xs"></i></button>
           </div>
         </div>
       `).join('');
@@ -2628,13 +2350,9 @@
         });
         el.addEventListener('dragend', () => el.classList.remove('opacity-50'));
       });
-
       list.querySelectorAll('[data-block-insert]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          insertLyricBlockAtCurrentTime(Number(btn.dataset.blockInsert));
-        });
+        btn.addEventListener('click', () => insertLyricBlockAtCurrentTime(Number(btn.dataset.blockInsert)));
       });
-
       list.querySelectorAll('[data-block-del]').forEach(btn => {
         btn.addEventListener('click', () => {
           lyricBlocks.splice(Number(btn.dataset.blockDel), 1);
@@ -2647,8 +2365,7 @@
       const block = lyricBlocks[blockIdx];
       if (!block) return;
       const sec = (isPlayerReady && player && typeof player.getCurrentTime === 'function')
-        ? Math.floor(player.getCurrentTime())
-        : 0;
+        ? Math.floor(player.getCurrentTime()) : 0;
       const newRow = { time: sec, chords: block.chords || '', lyric: block.lyric || '' };
       tempLyricsRows.push(newRow);
       tempLyricsRows.sort((a, b) => a.time - b.time);
@@ -2681,10 +2398,7 @@
 
     document.getElementById('addLyricBlockBtn').addEventListener('click', addLyricBlockFromInputs);
     document.getElementById('blockLyricInput').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        addLyricBlockFromInputs();
-      }
+      if (e.key === 'Enter') { e.preventDefault(); addLyricBlockFromInputs(); }
     });
 
     const lyricsRowsContainerEl = document.getElementById('lyricsRowsContainer');
@@ -2700,9 +2414,7 @@
       e.preventDefault();
       lyricsRowsContainerEl.classList.remove('ring-2', 'ring-inset', 'ring-emerald-400/70', 'bg-emerald-500/5');
       const idxStr = e.dataTransfer.getData('text/plain');
-      if (idxStr !== '' && !isNaN(Number(idxStr))) {
-        insertLyricBlockAtCurrentTime(Number(idxStr));
-      }
+      if (idxStr !== '' && !isNaN(Number(idxStr))) insertLyricBlockAtCurrentTime(Number(idxStr));
     });
 
     function renderLyricsEditorRows() {
@@ -2711,13 +2423,13 @@
         <div class="rounded-xl bg-stage-surface border border-stage-border p-3 flex flex-col sm:flex-row gap-3 items-start">
           <div class="flex flex-wrap sm:flex-col items-center sm:items-stretch gap-1.5 shrink-0">
             <div class="flex items-center gap-1">
-              <button type="button" data-lrow-nudge="-1" data-lrow-idx="${idx}" class="px-1.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-slate-200" title="減 1 秒">-1</button>
+              <button type="button" data-lrow-nudge="-1" data-lrow-idx="${idx}" class="px-1.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-slate-200">-1</button>
               <input type="text" data-lrow-time="${idx}" value="${formatTime(row.time)}" class="w-16 font-mono text-sm bg-stage-bg border border-stage-border rounded-lg px-2 py-1.5 text-amber-300 text-center" />
-              <button type="button" data-lrow-nudge="1" data-lrow-idx="${idx}" class="px-1.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-slate-200" title="加 1 秒">+1</button>
+              <button type="button" data-lrow-nudge="1" data-lrow-idx="${idx}" class="px-1.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-slate-200">+1</button>
             </div>
             <div class="flex items-center gap-1">
-              <button type="button" data-lrow-grab="${idx}" class="flex-1 px-2 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-[11px] text-sky-200 font-medium" title="抓目前播放秒數">抓秒</button>
-              <button type="button" data-lrow-jump="${idx}" class="px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-[11px] text-amber-200 font-medium" title="跳到這個秒數試聽"><i class="ph-bold ph-play"></i></button>
+              <button type="button" data-lrow-grab="${idx}" class="flex-1 px-2 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-[11px] text-sky-200 font-medium">抓秒</button>
+              <button type="button" data-lrow-jump="${idx}" class="px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-[11px] text-amber-200 font-medium"><i class="ph-bold ph-play"></i></button>
             </div>
           </div>
           <div class="flex-1 w-full flex flex-col gap-1.5 min-w-0">
@@ -2743,8 +2455,7 @@
       box.querySelectorAll('[data-lrow-nudge]').forEach(btn => {
         btn.addEventListener('click', () => {
           const idx = Number(btn.dataset.lrowIdx);
-          const delta = Number(btn.dataset.lrowNudge);
-          tempLyricsRows[idx].time = Math.max(0, (Number(tempLyricsRows[idx].time) || 0) + delta);
+          tempLyricsRows[idx].time = Math.max(0, (Number(tempLyricsRows[idx].time) || 0) + Number(btn.dataset.lrowNudge));
           renderLyricsEditorRows();
         });
       });
@@ -2757,8 +2468,7 @@
       });
       box.querySelectorAll('[data-lrow-jump]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const idx = Number(btn.dataset.lrowJump);
-          const sec = Math.max(0, Number(tempLyricsRows[idx].time) || 0);
+          const sec = Math.max(0, Number(tempLyricsRows[Number(btn.dataset.lrowJump)].time) || 0);
           if (isPlayerReady && player && typeof player.seekTo === 'function') {
             player.seekTo(sec, true);
             if (typeof player.playVideo === 'function') player.playVideo();
@@ -2769,10 +2479,8 @@
         btn.addEventListener('click', () => {
           const idx = Number(btn.dataset.lrowDup);
           const src = tempLyricsRows[idx];
-          const curSec = (isPlayerReady && player && typeof player.getCurrentTime === 'function')
-            ? Math.floor(player.getCurrentTime()) : src.time;
-          const clone = { time: curSec, chords: src.chords || '', lyric: src.lyric || '' };
-          tempLyricsRows.splice(idx + 1, 0, clone);
+          const curSec = (isPlayerReady && player && typeof player.getCurrentTime === 'function') ? Math.floor(player.getCurrentTime()) : src.time;
+          tempLyricsRows.splice(idx + 1, 0, { time: curSec, chords: src.chords || '', lyric: src.lyric || '' });
           renderLyricsEditorRows();
           showToast('已複製該句歌詞與和弦');
         });
@@ -2798,7 +2506,6 @@
       const song = getActiveSong();
       if (!song) return;
       tempLyricsRows = JSON.parse(JSON.stringify(song.syncLyrics || []));
-      // 初始化積木箱：自動將目前歌曲中不重複的「和弦＋歌詞」整理成積木方便重複取用
       if (!lyricBlocks.length && tempLyricsRows.length) {
         const seen = new Set();
         lyricBlocks = tempLyricsRows
@@ -2829,18 +2536,14 @@
 
     document.getElementById('lyricsPlayPauseBtn').addEventListener('click', () => {
       if (!isPlayerReady || !player || typeof player.getPlayerState !== 'function') return;
-      if (player.getPlayerState() === YT.PlayerState.PLAYING) {
-        player.pauseVideo();
-      } else {
-        player.playVideo();
-      }
+      if (player.getPlayerState() === YT.PlayerState.PLAYING) player.pauseVideo();
+      else player.playVideo();
     });
 
     document.querySelectorAll('[data-lyrics-seek]').forEach(btn => {
       btn.addEventListener('click', () => {
         if (!isPlayerReady || !player || typeof player.getCurrentTime !== 'function') return;
-        const target = Math.max(0, player.getCurrentTime() + Number(btn.dataset.lyricsSeek));
-        player.seekTo(target, true);
+        player.seekTo(Math.max(0, player.getCurrentTime() + Number(btn.dataset.lyricsSeek)), true);
       });
     });
 
@@ -2873,7 +2576,7 @@
       }
     });
 
-    // 批次貼上歌詞與和弦 Modal
+    // 批次貼上 Modal
     const bulkPasteModal = document.getElementById('bulkPasteModal');
     function openBulkPasteModal() {
       document.getElementById('bulkPasteTextarea').value = '';
@@ -2893,15 +2596,11 @@
       const lines = raw.split(/\r?\n/).filter(l => l.trim().length > 0);
       if (!lines.length) return showToast('請先貼上歌詞內容', true);
 
-      const baseSec = tempLyricsRows.length > 0
-        ? (Number(tempLyricsRows[tempLyricsRows.length - 1].time) || 0) + 4
-        : 0;
+      const baseSec = tempLyricsRows.length > 0 ? (Number(tempLyricsRows[tempLyricsRows.length - 1].time) || 0) + 4 : 0;
       let addedCount = 0;
       if (mode === 'pair') {
         for (let i = 0; i < lines.length; i += 2) {
-          const chords = lines[i] || '';
-          const lyric = lines[i + 1] || '';
-          tempLyricsRows.push({ time: baseSec + addedCount * 6, chords, lyric });
+          tempLyricsRows.push({ time: baseSec + addedCount * 6, chords: lines[i] || '', lyric: lines[i + 1] || '' });
           addedCount++;
         }
       } else {
@@ -2926,7 +2625,7 @@
       showToast('已儲存歌詞與和弦');
     });
 
-    // 小工具 Modal（含直接麥克風錄音 MediaRecorder）
+    // 小工具 Modal
     const widgetModal = document.getElementById('widgetModal');
     const widgetTypeEl = document.getElementById('widgetType');
 
@@ -2940,9 +2639,7 @@
               <button type="button" id="startRecBtn" class="px-3.5 py-2 rounded-xl bg-red-500 hover:bg-red-400 text-white font-bold text-xs flex items-center gap-1.5">
                 <i class="ph-fill ph-microphone"></i> 開始錄音
               </button>
-              <button type="button" id="stopRecBtn" class="hidden px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs">
-                停止錄音
-              </button>
+              <button type="button" id="stopRecBtn" class="hidden px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs">停止錄音</button>
               <span id="recStatus" class="font-mono text-xs text-slate-400">尚未錄音</span>
             </div>
           </div>
@@ -2960,7 +2657,7 @@
           const file = e.target.files?.[0];
           if (file) {
             if (file.size > 1.5 * 1024 * 1024) {
-              showToast('音檔超過 1.5MB，建議壓縮或改貼雲端連結，以免容量爆掉', true);
+              showToast('音檔超過 1.5MB，建議壓縮或改貼雲端連結，以免超過同步上限', true);
             }
             const reader = new FileReader();
             reader.onload = () => {
@@ -2979,7 +2676,6 @@
           try {
             const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
             recordedChunks = [];
-            // 使用較低位元率減少錄音檔案體積，方便直接儲存在網頁中
             const options = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
               ? { mimeType: 'audio/webm;codecs=opus', audioBitsPerSecond: 32000 }
               : undefined;
@@ -3097,7 +2793,6 @@
       });
 
       document.getElementById('widgetTitle').value = existing ? (existing.title || '') : '';
-
       renderWidgetFields(widgetTypeEl.value, existing);
       widgetModal.classList.remove('hidden');
       widgetModal.classList.add('flex');
@@ -3145,6 +2840,19 @@
     // =========================================================
     // 9. 全域事件綁定與初始化
     // =========================================================
+    document.getElementById('transposeKeySelect').addEventListener('change', (e) => {
+      transposeSteps = Number(e.target.value) || 0;
+      const sel = e.target;
+      const keyLabel = sel.options[sel.selectedIndex]?.text || '';
+      updateTransposeUI();
+      if (transposeSteps !== 0) {
+        const diffText = transposeSteps > 0 ? `+${transposeSteps}` : `${transposeSteps}`;
+        showToast(`已移調至 ${keyLabel}（${diffText} 半音）`);
+      } else {
+        showToast(`已回到 ${keyLabel}`);
+      }
+    });
+
     document.getElementById('libAdminToggleBtn').addEventListener('click', toggleAdminMode);
     document.getElementById('stageAdminToggleBtn').addEventListener('click', toggleAdminMode);
     document.getElementById('backToLibraryBtn').addEventListener('click', openLibraryView);
@@ -3156,6 +2864,9 @@
     });
 
     document.getElementById('addSongBtn').addEventListener('click', () => openSongModal(null));
+    document.getElementById('editCurrentSongBtn')?.addEventListener('click', () => {
+      if (activeSongId) openSongModal(activeSongId);
+    });
     document.getElementById('closeSongModalBtn').addEventListener('click', closeSongModal);
     document.getElementById('cancelSongModalBtn').addEventListener('click', closeSongModal);
 
@@ -3163,7 +2874,7 @@
     document.getElementById('closeCueModalBtn').addEventListener('click', closeCueModal);
     document.getElementById('cancelCueModalBtn').addEventListener('click', closeCueModal);
 
-    // 管理樂器 Modal（新增 / 改名 / 刪除）
+    // 管理樂器 Modal
     const instrumentsModal = document.getElementById('instrumentsModal');
     let tempInstruments = [];
 
@@ -3172,9 +2883,7 @@
       box.innerHTML = tempInstruments.filter(i => i.key !== 'all').map((inst, idx) => `
         <div class="flex items-center gap-2 bg-stage-surface border border-stage-border rounded-xl p-2.5">
           <input type="text" data-inst-idx="${idx}" value="${escapeHtml(inst.label)}" placeholder="樂器名稱" class="flex-1 bg-stage-bg border border-stage-border rounded-lg px-3 py-1.5 text-white text-sm focus:outline-none focus:border-amber-500" />
-          <button type="button" data-del-inst="${idx}" class="p-2 rounded-lg bg-red-950/70 hover:bg-red-900 text-red-300 shrink-0">
-            <i class="ph ph-trash"></i>
-          </button>
+          <button type="button" data-del-inst="${idx}" class="p-2 rounded-lg bg-red-950/70 hover:bg-red-900 text-red-300 shrink-0"><i class="ph ph-trash"></i></button>
         </div>
       `).join('');
 
@@ -3230,6 +2939,23 @@
     document.getElementById('closeLyricsModalBtn').addEventListener('click', closeLyricsModal);
     document.getElementById('cancelLyricsModalBtn').addEventListener('click', closeLyricsModal);
 
+    // 一鍵將目前的 Key 移調結果永久套用到「歌詞和弦」（完全不動底下的音檔與段落小卡）
+    document.getElementById('applyChordTransposeBtn')?.addEventListener('click', () => {
+      const song = getActiveSong();
+      if (!song) return;
+      if (transposeSteps === 0) {
+        return showToast('請先在右上角 Key 下拉選單切換到你要的目標調性（例如 D → C）', true);
+      }
+      song.syncLyrics = (song.syncLyrics || []).map(row => ({
+        ...row,
+        chords: transposeChordLine(row.chords || '', transposeSteps)
+      }));
+      transposeSteps = 0;
+      saveLibrary();
+      updateTransposeUI();
+      showToast('已永久更新這首歌的歌詞和弦（音檔與段落小卡完全沒動）');
+    });
+
     document.getElementById('closeWidgetModalBtn').addEventListener('click', closeWidgetModal);
     document.getElementById('cancelWidgetBtn').addEventListener('click', closeWidgetModal);
 
@@ -3272,6 +2998,10 @@
     });
 
     // 啟動：預設進入視圖一（詩歌庫選歌大廳）
+    if (autoMigrateLookToTheSonToC(library)) {
+      saveLibrary();
+      try { localStorage.setItem(MIGRATION_KEY, '1'); } catch (e) {}
+    }
     renderLibrary();
   </script>
 </body>
